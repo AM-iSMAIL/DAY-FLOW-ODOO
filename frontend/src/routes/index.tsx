@@ -68,8 +68,13 @@ function LoginPage() {
         });
         toast.success("Account created and signed in successfully!");
       }
-      navigate({ to: "/dashboard" });
+      try {
+        await navigate({ to: "/dashboard" });
+      } catch {
+        window.location.href = "/dashboard";
+      }
     } catch (err: any) {
+      console.error("Authentication error:", err);
       toast.error(err.message || "Invalid credentials. Please verify email and password.");
     } finally {
       setLoading(false);

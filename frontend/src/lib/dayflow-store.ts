@@ -278,7 +278,7 @@ export const actions = {
       token: res.token,
     };
     commit({ ...state, session });
-    await actions.refresh();
+    actions.refresh().catch((e) => console.warn("Background refresh failed:", e));
     return res;
   },
 
@@ -292,7 +292,7 @@ export const actions = {
       token: res.token,
     };
     commit({ ...state, session });
-    await actions.refresh();
+    actions.refresh().catch((e) => console.warn("Background refresh failed:", e));
     return res;
   },
 
@@ -316,7 +316,7 @@ export const actions = {
       token: res.token,
     };
     commit({ ...state, session });
-    await actions.refresh();
+    actions.refresh().catch((e) => console.warn("Background refresh failed:", e));
     return res;
   },
 
