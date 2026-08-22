@@ -55,13 +55,11 @@ app.use('/api/audit-logs', auditRoutes);
 // Global Error Handler
 app.use(errorHandler);
 
-if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`=========================================`);
-    console.log(`🚀 Dayflow HRMS Server running on port ${PORT}`);
-    console.log(`⚡ API Health: http://localhost:${PORT}/api/health`);
-    console.log(`=========================================`);
-  });
-}
+app.listen(PORT, () => {
+  console.log(`=========================================`);
+  console.log(`🚀 Dayflow HRMS Server running on port ${PORT}`);
+  console.log(`⚡ API Health: http://localhost:${PORT}/api/health`);
+  console.log(`=========================================`);
+});
 
 export default app;
