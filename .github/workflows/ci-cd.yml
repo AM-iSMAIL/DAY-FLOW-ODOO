@@ -46,8 +46,42 @@ jobs:
         working-directory: ./frontend
         run: npm run build
 
-      # 3. Verify Build Artifacts
+      # 3. Verify Build Artifacts with Enhanced Reporting
       - name: Verify Build Artifacts
         run: |
-          test -d backend/dist && echo "✅ Backend build verified"
-          test -d frontend/dist && echo "✅ Frontend build verified"
+          echo "=========================================="
+          echo "🔍 Verifying Backend Build Artifacts"
+          echo "=========================================="
+          if [ -d "backend/dist" ]; then
+            echo "✅ Backend build verified (backend/dist exists)"
+            ls -la backend/dist
+          else
+            echo "❌ Error: Backend build directory 'backend/dist' was not found!"
+            echo "Contents of backend directory:"
+            ls -la backend/
+            exit 1
+          fi
+
+          echo ""
+          echo "=========================================="
+          echo "🔍 Verifying Frontend Build Artifacts"
+          echo "=========================================="
+          echo "Listing frontend directory contents:"
+          ls -la frontend/
+
+          if [ -d "frontend/dist" ] || [ -d "frontend/.output" ]; then
+            echo "✅ Frontend build verified successfully!"
+            if [ -d "frontend/dist" ]; then
+              echo "📁 Contents of frontend/dist:"
+              ls -la frontend/dist
+            fi
+            if [ -d "frontend/.output" ]; then
+              echo "📁 Contents of frontend/.output:"
+              ls -la frontend/.output
+            fi
+          else
+            echo "❌ Error: Expected frontend build directories ('frontend/dist' or 'frontend/.output') not found!"
+            echo "Listing full directory structure for debugging:"
+            find frontend -maxdepth 2
+            exit 1
+          fi
