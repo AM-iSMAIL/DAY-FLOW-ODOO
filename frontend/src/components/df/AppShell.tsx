@@ -61,20 +61,9 @@ const EMPLOYEE_NAV = [
   { to: "/profile", label: "My Profile", icon: UserRound, badge: null },
 ] as const;
 
-function useClock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-}
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   const state = useDayflow();
   const navigate = useNavigate();
-  const now = useClock();
 
   // Sidebar states
   const [collapsed, setCollapsed] = useState(false);

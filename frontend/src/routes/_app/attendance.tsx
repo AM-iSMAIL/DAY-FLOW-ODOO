@@ -85,11 +85,6 @@ function AttendancePage() {
   const isCheckedOut = Boolean(todayRecord?.checkIn && todayRecord?.checkOut);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
     loadHistory();
   }, [currentEmpId, isHr, selectedDate, selectedDept, selectedStatus]);
 

@@ -132,11 +132,64 @@ function DashboardPage() {
 /*                   1. INTERACTIVE EMPLOYEE DASHBOARD                        */
 /* ========================================================================== */
 
+function LiveStopwatch({
+  checkIn,
+  checkOut,
+  isCheckedIn,
+  isCheckedOut,
+}: {
+  checkIn?: string | null;
+  checkOut?: string | null;
+  isCheckedIn: boolean;
+  isCheckedOut: boolean;
+}) {
+  const [elapsed, setElapsed] = useState("00:00:00");
+
+  useEffect(() => {
+    const checkInTime = checkIn ? new Date(checkIn).getTime() : null;
+    const checkOutTime = checkOut ? new Date(checkOut).getTime() : null;
+
+    if (!checkInTime) {
+      setElapsed("00:00:00");
+      return;
+    }
+
+    if (isCheckedOut && checkOutTime) {
+      const sec = Math.max(0, Math.floor((checkOutTime - checkInTime) / 1000));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      setElapsed(`${h}:${m}:${s}`);
+      return;
+    }
+
+    if (isCheckedIn) {
+      const update = () => {
+        const sec = Math.max(0, Math.floor((Date.now() - checkInTime) / 1000));
+        const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        setElapsed(`${h}:${m}:${s}`);
+      };
+      update();
+      const timer = setInterval(update, 1000);
+      return () => clearInterval(timer);
+    }
+
+    setElapsed("00:00:00");
+  }, [checkIn, checkOut, isCheckedIn, isCheckedOut]);
+
+  return (
+    <p className="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
+      {elapsed}
+    </p>
+  );
+}
+
 function EmployeeDashboard({ state }: { state: any }) {
   const session = state.session;
   const currentEmpId = session?.employeeId;
   const [punchLoading, setPunchLoading] = useState(false);
-  const [now, setNow] = useState(new Date());
 
   // Interactive Popup Modal States
   const [applyModalOpen, setApplyModalOpen] = useState(false);
@@ -146,11 +199,6 @@ function EmployeeDashboard({ state }: { state: any }) {
   const [endDate, setEndDate] = useState(today());
   const [reason, setReason] = useState("");
   const [submittingLeave, setSubmittingLeave] = useState(false);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   const employee = state.employees.find((e: any) => e.id === currentEmpId) || {
     name: session?.name || "Employee",
@@ -170,22 +218,6 @@ function EmployeeDashboard({ state }: { state: any }) {
   );
   const isCheckedIn = Boolean(todayRecord?.checkIn && !todayRecord?.checkOut);
   const isCheckedOut = Boolean(todayRecord?.checkIn && todayRecord?.checkOut);
-
-  // Calculate elapsed shift stopwatch timer
-  const checkInTime = todayRecord?.checkIn ? new Date(todayRecord.checkIn).getTime() : null;
-  const checkOutTime = todayRecord?.checkOut ? new Date(todayRecord.checkOut).getTime() : null;
-
-  let stopwatchSeconds = 0;
-  if (isCheckedIn && checkInTime) {
-    stopwatchSeconds = Math.max(0, Math.floor((now.getTime() - checkInTime) / 1000));
-  } else if (isCheckedOut && checkInTime && checkOutTime) {
-    stopwatchSeconds = Math.max(0, Math.floor((checkOutTime - checkInTime) / 1000));
-  }
-
-  const swHours = String(Math.floor(stopwatchSeconds / 3600)).padStart(2, "0");
-  const swMins = String(Math.floor((stopwatchSeconds % 3600) / 60)).padStart(2, "0");
-  const swSecs = String(stopwatchSeconds % 60).padStart(2, "0");
-  const stopwatchFormatted = `${swHours}:${swMins}:${swSecs}`;
 
   // My recent personal attendance records (last 5)
   const myRecentAttendance = state.attendance
@@ -208,8 +240,9 @@ function EmployeeDashboard({ state }: { state: any }) {
     (employee.allowances || 1100) -
     (employee.deductions || 800);
 
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const daysUntilPayday = Math.max(1, daysInMonth - now.getDate());
+  const todayObj = new Date();
+  const daysInMonth = new Date(todayObj.getFullYear(), todayObj.getMonth() + 1, 0).getDate();
+  const daysUntilPayday = Math.max(1, daysInMonth - todayObj.getDate());
 
   async function handlePunch() {
     try {
@@ -332,9 +365,12 @@ function EmployeeDashboard({ state }: { state: any }) {
               <p className="text-[0.7rem] font-bold uppercase tracking-widest text-muted-foreground">
                 {isCheckedIn ? "ACTIVE SHIFT STOPWATCH" : "SHIFT DURATION"}
               </p>
-              <p className="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
-                {stopwatchFormatted}
-              </p>
+              <LiveStopwatch
+                checkIn={todayRecord?.checkIn}
+                checkOut={todayRecord?.checkOut}
+                isCheckedIn={isCheckedIn}
+                isCheckedOut={isCheckedOut}
+              />
               <p className="text-xs text-muted-foreground font-medium">
                 {isCheckedIn
                   ? `Checked in at ${timeOf(todayRecord?.checkIn)} · Timer running`
