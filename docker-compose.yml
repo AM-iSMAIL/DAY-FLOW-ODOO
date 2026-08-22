@@ -14,6 +14,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dayflow -d dayflow_hrms"]
       interval: 5s
@@ -31,11 +32,11 @@ services:
       - redis_data:/data
 
   # Dayflow Modular Backend API
-  server:
+  backend:
     build:
-      context: ./server
+      context: ./backend
       dockerfile: Dockerfile
-    container_name: dayflow-server
+    container_name: dayflow-backend
     restart: always
     environment:
       PORT: 5000
@@ -60,7 +61,7 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - server
+      - backend
 
 volumes:
   postgres_data:

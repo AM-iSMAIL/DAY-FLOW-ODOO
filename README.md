@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Dayflow — Human Resource Management System (HRMS)
 > *Every workday, perfectly aligned.* (প্রতিদিন, aligned.)
 
@@ -113,6 +112,11 @@ Dayflow is designed as a high-performance **Modular Monolith** with strict Role-
 - **Authentication**: JWT, bcryptjs, Zod validation
 - **Logging**: Morgan & Custom Audit Interceptor
 
+### Database:
+- **Schema**: PostgreSQL & SQLite compatible Prisma schema (`database/schema.prisma`)
+- **Seed Script**: Multi-employee and 30-day attendance history seeder (`database/seed.ts`)
+- **Direct DDL**: Optimized PostgreSQL script (`database/init.sql`)
+
 ### Infrastructure:
 - **Containerization**: Docker, Docker Compose
 - **CI/CD**: GitHub Actions (`.github/workflows/ci-cd.yml`)
@@ -124,12 +128,12 @@ Dayflow is designed as a high-performance **Modular Monolith** with strict Role-
 ### 1. Clone & Navigate
 ```bash
 git clone https://github.com/AM-iSMAIL/DAY-FLOW-ODOO.git
-cd dayflow-odoo
+cd DAY-FLOW-ODOO
 ```
 
 ### 2. Run Backend Server
 ```bash
-cd server
+cd backend
 npm install
 npx prisma db push
 npx ts-node prisma/seed.ts
@@ -166,8 +170,7 @@ dayflow-odoo/
 ├── docker-compose.yml       # Production Docker multi-container orchestrator
 ├── MEMORY.md                # Persistent project context & architecture roadmap
 ├── README.md                # Comprehensive documentation
-├── server/                  # Modular Monolith Backend API
-│   ├── prisma/              # Prisma schema, migrations & rich seed data
+├── backend/                 # Modular Monolith Backend API
 │   ├── src/
 │   │   ├── middleware/      # Auth, RBAC, Audit & Error handling middleware
 │   │   ├── routes/          # Auth, Employee, Attendance, Leave, Payroll, Analytics, Audit
@@ -175,319 +178,27 @@ dayflow-odoo/
 │   │   └── server.ts        # Express entry point
 │   ├── Dockerfile
 │   └── tsconfig.json
-└── frontend/                # Modern React Web Application
-    ├── src/
-    │   ├── components/      # Navbar, Sidebar, AppLayout, StatCard, Badge, Modal
-    │   ├── context/         # AuthContext & Session management
-    │   ├── pages/           # Login, Register, Dashboards, Attendance, Leaves, Payroll, Reports, Audit
-    │   ├── services/        # Axios API client
-    │   ├── types/           # TypeScript data interfaces
-    │   ├── App.tsx          # App Router & Protected Routes
-    │   ├── index.css        # Tailwind & Glassmorphism Design Tokens
-    │   └── main.tsx
-    ├── Dockerfile
-    ├── nginx.conf
-    └── vite.config.ts
+├── frontend/                # Modern React Web Application
+│   ├── src/
+│   │   ├── components/      # Navbar, Sidebar, AppLayout, StatCard, Badge, Modal
+│   │   ├── context/         # AuthContext & Session management
+│   │   ├── pages/           # Login, Register, Dashboards, Attendance, Leaves, Payroll, Reports, Audit
+│   │   ├── services/        # Axios API client
+│   │   ├── types/           # TypeScript data interfaces
+│   │   ├── App.tsx          # App Router & Protected Routes
+│   │   ├── index.css        # Tailwind & Glassmorphism Design Tokens
+│   │   └── main.tsx
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── vite.config.ts
+└── database/                # Relational Database Schema & Migrations
+    ├── schema.prisma        # Master Prisma Schema
+    ├── seed.ts              # Seed Data Script
+    ├── init.sql             # PostgreSQL Production DDL
+    └── README.md            # ERD & Schema Documentation
 ```
-=======
-# Dayflow HRMS — Professional HR & Workforce Management System
-
-![Architecture](https://img.shields.io/badge/Architecture-Modular%20Monolith-blue)
-![Stack](https://img.shields.io/badge/Stack-React%20%7C%20Node.js%20%7C%20Prisma%20%7C%20Tailwind-green)
-![Security](https://img.shields.io/badge/Security-Server--side%20RBAC%20%26%20Audit%20Logs-red)
-![License](https://img.shields.io/badge/License-MIT-purple)
-
-**Dayflow** is a modern, secure, and scalable Human Resource Management System (HRMS) designed to digitize employee onboarding, attendance tracking, leave workflows, payroll visibility, and administrative HR operations.
-
----
-
-## 📑 Table of Contents
-- [System Architecture](#-system-architecture)
-- [Role-Based Access Control (RBAC)](#-role-based-access-control-rbac)
-- [Product Features](#-product-features)
-- [Data Architecture & Schemas](#-data-architecture--schemas)
-- [Security & Compliance](#-security--compliance)
-- [Installation & Setup](#-installation--setup)
-- [API Specification](#-api-specification)
-- [Project Roadmap](#-project-roadmap)
-
----
-
-## 🏛️ System Architecture
-
-Dayflow is built as a **Modular Monolith** to maximize development velocity, reliability, and security while maintaining low infrastructure complexity.
-
-```
-                                  Dayflow Client (Web UI)
-              ┌──────────────────────────────┴──────────────────────────────┐
-              │                                                             │
-      Employee Dashboard                                            Admin/HR Dashboard
-  (Attendance, Leave, Profile, Salary)                       (Emp Mgmt, Attendance, Leave, Payroll)
-              │                                                             │
-              └──────────────────────────────┬──────────────────────────────┘
-                                             │  REST / Server Actions
-                                             ▼
-                                Application Layer (Modular Monolith)
-     ┌──────────────────┬──────────────────┬──────────────────┬──────────────────┬──────────────────┐
-     │   Auth & RBAC    │  Employee Module │Attendance Module │   Leave Module   │  Payroll Module  │
-     └──────────────────┴──────────────────┴──────────────────┴──────────────────┴──────────────────┘
-                                             │
-                                             ▼
-                                      Data Access (ORM)
-                       [User, Employee, Attendance, Leave, Payroll, Audit]
-```
-
-### Key Architectural Principles
-- **Strict Module Boundaries**: Services communicate through explicit APIs and types.
-- **Server-Side Authorization**: Permissions are verified on the backend/API layer, never exclusively on the client.
-- **Traceable Operations**: Critical modifications (salary, leave approvals, attendance edits) log immutable audit entries.
-
----
-
-## 🔐 Role-Based Access Control (RBAC)
-
-Dayflow enforces role separation across two primary personas:
-
-| Capability | Employee | Admin / HR |
-| :--- | :---: | :---: |
-| Sign In / Sign Out & Profile View | ✅ | ✅ |
-| Check-in / Check-out Attendance | ✅ (Self) | ✅ (Self & Override) |
-| View Personal Attendance Logs | ✅ (Self) | ✅ (All Employees) |
-| Submit Leave Request | ✅ (Self) | ✅ (Self & On-behalf) |
-| Approve / Reject Leave Requests | ❌ | ✅ (With Comments) |
-| View Personal Salary Slips | ✅ (Self) | ✅ (All Employees) |
-| Edit Employee Salary Structure | ❌ | ✅ |
-| Manage Employee Directory | ❌ | ✅ |
-| View HR Analytics & Audit Logs | ❌ | ✅ |
-
----
-
-## ✨ Product Features
-
-### 1. Employee Portal
-- **Dashboard**: Personal summary of attendance percentage, leave balance, recent clock-ins, and pending requests.
-- **Attendance**: Real-time clock-in / clock-out with status tracking (`Present`, `Absent`, `Half-day`, `Leave`).
-- **Leave Management**: Apply for `Paid`, `Sick`, or `Unpaid` leaves with date pickers, reason inputs, and live approval status (`Pending`, `Approved`, `Rejected`).
-- **Payroll Visibility**: Access salary slips, base pay breakdown, and deductions securely.
-
-### 2. Admin / HR Control Center
-- **Employee Directory**: Onboard new staff, assign departments, roles, and manage profiles.
-- **Attendance Management**: System-wide attendance grid, manual status overrides, and date filtering.
-- **Leave Approval Workflow**: Review pending requests, approve or reject with mandatory HR remarks.
-- **Payroll Administration**: Configure salary structures, set base pay/allowances, and generate payroll reports.
-- **Smart HR Insights**: Real-time metrics (e.g., "12 pending leave requests", "Attendance trend down by 5%").
-
----
-
-## 📊 Data Architecture & Schemas
-
-Relational schema designed for Prisma ORM / PostgreSQL:
-
-### Core Entities
-- **User**: Authentication credentials, password hash, session tokens, global role (`EMPLOYEE` / `ADMIN`).
-- **Employee**: Professional details, job title, department, manager link, join date.
-- **Attendance**: Date, clock-in timestamp, clock-out timestamp, total hours, status (`PRESENT`, `ABSENT`, `HALF_DAY`, `LEAVE`).
-- **LeaveType**: Categories (`PAID`, `SICK`, `UNPAID`) with annual quotas.
-- **LeaveRequest**: Start date, end date, leave type, employee ID, status (`PENDING`, `APPROVED`, `REJECTED`), HR remarks, reviewer ID.
-- **Payroll**: Pay period, base salary, bonuses, deductions, net pay, status.
-- **AuditLog**: Timestamp, actor ID, action name, target entity, metadata.
-
----
-
-## 🛡️ Security & Compliance
-- **Authentication**: JWT / Session cookies with HTTP-only flags.
-- **Password Protection**: Argon2 / bcrypt hashing with custom salt rounds.
-- **Data Privacy**: Strict tenant & ID verification to prevent unauthorized object reference (IDOR) attacks.
-- **Audit Logs**: Every administrative or financial record mutation is logged with timestamp & actor ID.
-
----
-
-## 🚀 Installation & Setup
-
-### Prerequisites
-- Node.js 18+ & npm / pnpm
-- PostgreSQL / SQLite
-
-### Quickstart Commands
-```bash
-# 1. Install Client Dependencies
-cd client && npm install
-
-# 2. Install Server Dependencies
-cd ../server && npm install
-
-# 3. Initialize Database Schemas & Seed Data
-npx prisma migrate dev --name init
-npm run seed
-
-# 4. Launch Application
-npm run dev
-```
-
----
-
-## 🛣️ Project Roadmap
-
-- [x] **P0 — Baseline & Architecture**: Repository initial setup, RBAC design, detailed documentation.
-- [x] **P1 — Core Modules**: Auth middleware, Employee directory, Attendance clock-in/out, Leave workflow.
-- [x] **P2 — Payroll & Audit**: Salary structure config, payroll visibility, traceable activity logging.
-- [x] **P3 — HR Analytics & Polish**: Smart dashboard insights, PDF payslip generation, responsive design system.
 
 ---
 
 ## 📄 License
 This project is open-source and available under the [MIT License](LICENSE).
-
-
-![Architecture](https://img.shields.io/badge/Architecture-Modular%20Monolith-blue)
-![Stack](https://img.shields.io/badge/Stack-Next.js%2014%20%7C%20TypeScript%20%7C%20Prisma-green)
-![Security](https://img.shields.io/badge/Security-Server--side%20RBAC%20%26%20Audit%20Logs-red)
-![License](https://img.shields.io/badge/License-MIT-purple)
-
-**Dayflow** is a modern, secure, and scalable Human Resource Management System (HRMS) designed to digitize employee onboarding, attendance tracking, leave workflows, payroll visibility, and administrative HR operations.
-
----
-
-## 📑 Table of Contents
-- [System Architecture](#-system-architecture)
-- [Role-Based Access Control (RBAC)](#-role-based-access-control-rbac)
-- [Product Features](#-product-features)
-- [Data Architecture & Schemas](#-data-architecture--schemas)
-- [Security & Compliance](#-security--compliance)
-- [Installation & Setup](#-installation--setup)
-- [API Specification](#-api-specification)
-- [Project Roadmap](#-project-roadmap)
-
----
-
-## 🏛️ System Architecture
-
-Dayflow is built as a **Modular Monolith** to maximize development velocity, reliability, and security while maintaining low infrastructure complexity.
-
-```
-                                  Dayflow Client (Web UI)
-              ┌──────────────────────────────┴──────────────────────────────┐
-              │                                                             │
-      Employee Dashboard                                            Admin/HR Dashboard
-  (Attendance, Leave, Profile, Salary)                       (Emp Mgmt, Attendance, Leave, Payroll)
-              │                                                             │
-              └──────────────────────────────┬──────────────────────────────┘
-                                             │  REST / Server Actions
-                                             ▼
-                                Application Layer (Modular Monolith)
-     ┌──────────────────┬──────────────────┬──────────────────┬──────────────────┬──────────────────┐
-     │   Auth & RBAC    │  Employee Module │Attendance Module │   Leave Module   │  Payroll Module  │
-     └──────────────────┴──────────────────┴──────────────────┴──────────────────┴──────────────────┘
-                                             │
-                                             ▼
-                                      Data Access (ORM)
-                       [User, Employee, Attendance, Leave, Payroll, Audit]
-```
-
-### Key Architectural Principles
-- **Strict Module Boundaries**: Services communicate through explicit APIs and types.
-- **Server-Side Authorization**: Permissions are verified on the backend/API layer, never exclusively on the client.
-- **Traceable Operations**: Critical modifications (salary, leave approvals, attendance edits) log immutable audit entries.
-
----
-
-## 🔐 Role-Based Access Control (RBAC)
-
-Dayflow enforces role separation across two primary personas:
-
-| Capability | Employee | Admin / HR |
-| :--- | :---: | :---: |
-| Sign In / Sign Out & Profile View | ✅ | ✅ |
-| Check-in / Check-out Attendance | ✅ (Self) | ✅ (Self & Override) |
-| View Personal Attendance Logs | ✅ (Self) | ✅ (All Employees) |
-| Submit Leave Request | ✅ (Self) | ✅ (Self & On-behalf) |
-| Approve / Reject Leave Requests | ❌ | ✅ (With Comments) |
-| View Personal Salary Slips | ✅ (Self) | ✅ (All Employees) |
-| Edit Employee Salary Structure | ❌ | ✅ |
-| Manage Employee Directory | ❌ | ✅ |
-| View HR Analytics & Audit Logs | ❌ | ✅ |
-
----
-
-## ✨ Product Features
-
-### 1. Employee Portal
-- **Dashboard**: Personal summary of attendance percentage, leave balance, recent clock-ins, and pending requests.
-- **Attendance**: Real-time clock-in / clock-out with status tracking (`Present`, `Absent`, `Half-day`, `Leave`).
-- **Leave Management**: Apply for `Paid`, `Sick`, or `Unpaid` leaves with date pickers, reason inputs, and live approval status (`Pending`, `Approved`, `Rejected`).
-- **Payroll Visibility**: Access salary slips, base pay breakdown, and deductions securely.
-
-### 2. Admin / HR Control Center
-- **Employee Directory**: Onboard new staff, assign departments, roles, and manage profiles.
-- **Attendance Management**: System-wide attendance grid, manual status overrides, and date filtering.
-- **Leave Approval Workflow**: Review pending requests, approve or reject with mandatory HR remarks.
-- **Payroll Administration**: Configure salary structures, set base pay/allowances, and generate payroll reports.
-- **Smart HR Insights**: Real-time metrics (e.g., "12 pending leave requests", "Attendance trend down by 5%").
-
----
-
-## 📊 Data Architecture & Schemas
-
-Relational schema designed for Prisma ORM / PostgreSQL:
-
-### Core Entities
-- **User**: Authentication credentials, password hash, session tokens, global role (`EMPLOYEE` / `ADMIN`).
-- **Employee**: Professional details, job title, department, manager link, join date.
-- **Attendance**: Date, clock-in timestamp, clock-out timestamp, total hours, status (`PRESENT`, `ABSENT`, `HALF_DAY`, `LEAVE`).
-- **LeaveType**: Categories (`PAID`, `SICK`, `UNPAID`) with annual quotas.
-- **LeaveRequest**: Start date, end date, leave type, employee ID, status (`PENDING`, `APPROVED`, `REJECTED`), HR remarks, reviewer ID.
-- **Payroll**: Pay period, base salary, bonuses, deductions, net pay, status.
-- **AuditLog**: Timestamp, actor ID, action name, target entity, metadata.
-
----
-
-## 🛡️ Security & Compliance
-- **Authentication**: JWT / Session cookies with HTTP-only flags.
-- **Password Protection**: Argon2 / bcrypt hashing with custom salt rounds.
-- **Data Privacy**: Strict tenant & ID verification to prevent unauthorized object reference (IDOR) attacks.
-- **Audit Logs**: Every administrative or financial record mutation is logged with timestamp & actor ID.
-
----
-
-## 🚀 Installation & Setup
-
-### Prerequisites
-- Node.js 18+ & npm / pnpm
-- PostgreSQL / SQLite
-
-### Quickstart Commands
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure Environment Variables
-cp .env.example .env
-
-# 3. Initialize Database Schemas & Migrations
-npx prisma migrate dev --name init
-
-# 4. Seed Initial Admin & Employee Accounts
-npm run seed
-
-# 5. Launch Development Server
-npm run dev
-```
-
----
-
-## 🛣️ Project Roadmap
-
-- [x] **P0 — Baseline & Architecture**: Repository initial setup, RBAC design, detailed documentation.
-- [ ] **P1 — Core Modules**: Project scaffold, Auth middleware, Employee directory, Attendance clock-in/out, Leave workflow.
-- [ ] **P2 — Payroll & Audit**: Salary structure config, payroll visibility, traceable activity logging.
-- [ ] **P3 — HR Analytics & Polish**: Smart dashboard insights, PDF/CSV report exports, responsive design system.
->>>>>>> 7931e05 (Update README.md with Dayflow HRMS Architecture & Specifications - Contributed by Yeshwanth)
-
----
-
-## 📄 License
-<<<<<<< HEAD
-This project is open-source and available under the [MIT License](LICENSE).
-=======
-Distributed under the MIT License. See `LICENSE` for details.
->>>>>>> 7931e05 (Update README.md with Dayflow HRMS Architecture & Specifications - Contributed by Yeshwanth)

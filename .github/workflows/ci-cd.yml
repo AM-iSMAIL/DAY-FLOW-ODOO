@@ -21,20 +21,20 @@ jobs:
           node-version: 20
           cache: 'npm'
           cache-dependency-path: |
-            server/package-lock.json
+            backend/package-lock.json
             frontend/package-lock.json
 
       # 1. Backend Build & Verification
       - name: Install Backend Dependencies
-        working-directory: ./server
+        working-directory: ./backend
         run: npm ci
 
       - name: Generate Prisma Client
-        working-directory: ./server
+        working-directory: ./backend
         run: npx prisma generate
 
       - name: Build Backend TypeScript
-        working-directory: ./server
+        working-directory: ./backend
         run: npm run build
 
       # 2. Frontend Build & Verification
@@ -46,7 +46,8 @@ jobs:
         working-directory: ./frontend
         run: npm run build
 
+      # 3. Verify Build Artifacts
       - name: Verify Build Artifacts
         run: |
-          test -d server/dist && echo "✅ Server build verified"
+          test -d backend/dist && echo "✅ Backend build verified"
           test -d frontend/dist && echo "✅ Frontend build verified"
