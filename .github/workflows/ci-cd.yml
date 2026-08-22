@@ -22,7 +22,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: |
             server/package-lock.json
-            client/package-lock.json
+            frontend/package-lock.json
 
       # 1. Backend Build & Verification
       - name: Install Backend Dependencies
@@ -39,14 +39,14 @@ jobs:
 
       # 2. Frontend Build & Verification
       - name: Install Frontend Dependencies
-        working-directory: ./client
+        working-directory: ./frontend
         run: npm ci
 
       - name: Build Frontend Production Bundle
-        working-directory: ./client
+        working-directory: ./frontend
         run: npm run build
 
       - name: Verify Build Artifacts
         run: |
           test -d server/dist && echo "✅ Server build verified"
-          test -d client/dist && echo "✅ Client build verified"
+          test -d frontend/dist && echo "✅ Frontend build verified"

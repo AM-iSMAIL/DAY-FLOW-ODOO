@@ -139,7 +139,7 @@ npm run dev
 
 ### 3. Run Frontend Client (New Terminal)
 ```bash
-cd client
+cd ../frontend
 npm install
 npm run dev
 ```
@@ -175,7 +175,7 @@ dayflow-odoo/
 │   │   └── server.ts        # Express entry point
 │   ├── Dockerfile
 │   └── tsconfig.json
-└── client/                  # Modern React Web Application
+└── frontend/                # Modern React Web Application
     ├── src/
     │   ├── components/      # Navbar, Sidebar, AppLayout, StatCard, Badge, Modal
     │   ├── context/         # AuthContext & Session management

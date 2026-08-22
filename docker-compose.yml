@@ -51,11 +51,11 @@ services:
         condition: service_started
 
   # Dayflow Frontend Web Application
-  client:
+  frontend:
     build:
-      context: ./client
+      context: ./frontend
       dockerfile: Dockerfile
-    container_name: dayflow-client
+    container_name: dayflow-frontend
     restart: always
     ports:
       - "80:80"
