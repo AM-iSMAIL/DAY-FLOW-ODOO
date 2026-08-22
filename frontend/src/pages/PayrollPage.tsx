@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { StatCard } from '../components/common/StatCard';
 import { Badge } from '../components/common/Badge';
@@ -105,7 +105,7 @@ export const PayrollPage: React.FC = () => {
     const doc = new jsPDF();
 
     // Company Header
-    doc.setFillColor(15, 23, 42); // slate-900
+    doc.setFillColor(15, 23, 42);
     doc.rect(0, 0, 210, 38, 'F');
 
     doc.setTextColor(255, 255, 255);
@@ -151,64 +151,50 @@ export const PayrollPage: React.FC = () => {
     });
 
     // Earnings & Deductions Tables
-    const startY = (doc as any).lastAutoTable.finalY + 8;
-
-    doc.setFontSize(11);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Compensation Breakdown', 14, startY);
-
-    const earningsRows = data.earnings.map((e: any) => [e.label, `$${e.amount.toLocaleString()}`]);
-    const deductionRows = data.deductions.map((d: any) => [d.label, `-$${d.amount.toFixed(0)}`]);
+    const startTableY = (doc as any).lastAutoTable.finalY + 10;
 
     autoTable(doc, {
-      startY: startY + 4,
-      head: [['Earnings & Allowances', 'Amount ($)']],
+      startY: startTableY,
+      head: [['Earnings & Allowances', 'Amount (USD)']],
       body: [
-        ...earningsRows,
+        ...data.earnings.map((e: any) => [e.label, `$${e.amount.toLocaleString()}`]),
         ['Gross Earnings', `$${data.totals.grossEarnings.toLocaleString()}`],
       ],
       theme: 'striped',
-      headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255] },
+      headStyles: { fillColor: [99, 102, 241] },
       styles: { fontSize: 9 },
     });
 
     autoTable(doc, {
-      startY: (doc as any).lastAutoTable.finalY + 6,
-      head: [['Statutory Deductions & Taxes', 'Amount ($)']],
+      startY: (doc as any).lastAutoTable.finalY + 8,
+      head: [['Statutory Deductions', 'Amount (USD)']],
       body: [
-        ...deductionRows,
+        ...data.deductions.map((d: any) => [d.label, `-$${d.amount.toFixed(0)}`]),
         ['Total Deductions', `-$${data.totals.totalDeductions.toLocaleString()}`],
       ],
       theme: 'striped',
-      headStyles: { fillColor: [225, 29, 72], textColor: [255, 255, 255] },
+      headStyles: { fillColor: [244, 63, 94] },
       styles: { fontSize: 9 },
     });
 
-    // Net Payable Box
-    const netY = (doc as any).lastAutoTable.finalY + 8;
+    // Net Salary Box
+    const netY = (doc as any).lastAutoTable.finalY + 12;
     doc.setFillColor(241, 245, 249);
-    doc.rect(14, netY, 182, 22, 'F');
-    doc.setDrawColor(203, 213, 225);
-    doc.rect(14, netY, 182, 22, 'D');
+    doc.roundedRect(14, netY, 182, 24, 3, 3, 'F');
 
     doc.setTextColor(15, 23, 42);
-    doc.setFontSize(11);
+    doc.setFontSize(10);
     doc.setFont('helvetica', 'bold');
-    doc.text('NET SALARY PAYABLE:', 20, netY + 14);
+    doc.text('NET SALARY DISBURSED:', 20, netY + 14);
 
-    doc.setFontSize(15);
-    doc.setTextColor(79, 70, 229);
-    doc.text(`$${data.totals.netPayable.toLocaleString()} USD`, 120, netY + 15);
+    doc.setFontSize(16);
+    doc.setTextColor(99, 102, 241);
+    doc.text(`$${data.totals.netPayable.toLocaleString()} USD`, 120, netY + 16);
 
-    // Verification Footer
-    doc.setFontSize(8);
-    doc.setTextColor(148, 163, 184);
-    doc.text('This is a computer-generated payslip authorized by Dayflow HRMS. No physical signature required.', 14, 280);
-
-    doc.save(`Payslip_${data.employee.code}_${data.period.replace(' ', '_')}.pdf`);
+    // Save
+    doc.save(`Payslip_${data.employee.code}_${data.period.replace(/\s+/g, '_')}.pdf`);
   };
 
-  const departments = ['ALL', 'Engineering', 'Design', 'Marketing', 'Finance', 'Human Resources', 'Sales'];
   const months = [
     { num: 1, name: 'January' },
     { num: 2, name: 'February' },
@@ -224,16 +210,18 @@ export const PayrollPage: React.FC = () => {
     { num: 12, name: 'December' },
   ];
 
+  const departments = ['ALL', 'Engineering', 'Design', 'Marketing', 'Finance', 'Human Resources', 'Sales'];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-lg backdrop-blur-xl animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between shadow-sm animate-in fade-in">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>{toastMsg}</span>
           </div>
-          <button onClick={() => setToastMsg(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setToastMsg(null)} className="text-emerald-700 hover:text-emerald-950 font-bold">
             Dismiss
           </button>
         </div>
@@ -242,8 +230,10 @@ export const PayrollPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white font-['Outfit']">Payroll & Salary Ledger</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
+            Payroll & Salary Ledger
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-700 font-semibold mt-1">
             {isAdmin ? 'Process monthly payroll batches, manage compensation, and issue salary slips' : 'View your monthly earnings, statutory deductions, and download verifiable PDF payslips'}
           </p>
         </div>
@@ -252,7 +242,7 @@ export const PayrollPage: React.FC = () => {
           <button
             onClick={handleRunMonthlyPayroll}
             disabled={batchRunning}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 self-start sm:self-auto disabled:opacity-50"
+            className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-600/20 transition-all flex items-center gap-2 self-start sm:self-auto disabled:opacity-50 hover:-translate-y-0.5"
           >
             <Sparkles className="w-4 h-4" />
             <span>{batchRunning ? 'Processing Payroll...' : `Run Payroll (${selectedMonth}/${selectedYear})`}</span>
@@ -289,15 +279,15 @@ export const PayrollPage: React.FC = () => {
 
       {/* Filters Bar (Admin) */}
       {isAdmin && (
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             {/* Month Selector */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
+              <Calendar className="w-3.5 h-3.5 text-indigo-600" />
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="px-3 py-1.5 rounded-xl glass-input text-xs focus:outline-none bg-slate-900 text-white"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none bg-slate-50 text-slate-900 font-semibold"
               >
                 {months.map((m) => (
                   <option key={m.num} value={m.num}>
@@ -308,11 +298,11 @@ export const PayrollPage: React.FC = () => {
             </div>
 
             {/* Year Selector */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="px-3 py-1.5 rounded-xl glass-input text-xs focus:outline-none bg-slate-900 text-white"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none bg-slate-50 text-slate-900 font-semibold"
               >
                 <option value={2026}>2026</option>
                 <option value={2025}>2025</option>
@@ -320,12 +310,12 @@ export const PayrollPage: React.FC = () => {
             </div>
 
             {/* Department Filter */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <Building2 className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
+              <Building2 className="w-3.5 h-3.5 text-indigo-600" />
               <select
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl glass-input text-xs focus:outline-none bg-slate-900 text-white"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none bg-slate-50 text-slate-900 font-semibold"
               >
                 {departments.map((d) => (
                   <option key={d} value={d}>
@@ -336,9 +326,9 @@ export const PayrollPage: React.FC = () => {
             </div>
           </div>
 
-          <span className="text-xs text-slate-400 font-medium">
+          <span className="text-xs text-slate-700 font-bold">
             Total Monthly Outlay:{' '}
-            <strong className="text-emerald-400">
+            <strong className="text-emerald-700 font-extrabold">
               ${records.reduce((acc, r) => acc + r.netSalary, 0).toLocaleString()}
             </strong>
           </span>
@@ -349,72 +339,72 @@ export const PayrollPage: React.FC = () => {
       {loading ? (
         <LoadingSpinner message="Calculating payroll ledger..." />
       ) : records.length === 0 ? (
-        <div className="p-12 text-center text-slate-500 text-xs bg-slate-900/40 rounded-3xl border border-slate-800">
-          <CreditCard className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-          <p className="font-semibold text-slate-400">No payroll records for this period.</p>
+        <div className="p-12 text-center text-slate-700 text-xs bg-white rounded-3xl border border-slate-200 shadow-xs">
+          <CreditCard className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+          <p className="font-bold text-slate-800">No payroll records for this period.</p>
           {isAdmin && (
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-[11px] text-slate-700 font-semibold mt-1">
               Click 'Run Payroll' above to compute and release salaries for active employees.
             </p>
           )}
         </div>
       ) : (
-        <div className="glass-panel p-6 rounded-3xl border border-slate-800/90 shadow-xl overflow-x-auto">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <thead className="bg-slate-50 text-slate-700 font-extrabold uppercase tracking-wider border-b border-slate-200">
               <tr>
-                {isAdmin && <th className="py-3 px-4 rounded-l-xl">Employee</th>}
-                <th className={`py-3 px-4 ${!isAdmin ? 'rounded-l-xl' : ''}`}>Pay Cycle</th>
-                <th className="py-3 px-4">Basic Pay</th>
-                <th className="py-3 px-4">Allowances</th>
-                <th className="py-3 px-4">Deductions</th>
-                <th className="py-3 px-4">Net Salary</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 rounded-r-xl text-right">Payslip</th>
+                {isAdmin && <th className="py-3.5 px-4 rounded-l-2xl">Employee</th>}
+                <th className={`py-3.5 px-4 ${!isAdmin ? 'rounded-l-2xl' : ''}`}>Pay Cycle</th>
+                <th className="py-3.5 px-4">Basic Pay</th>
+                <th className="py-3.5 px-4">Allowances</th>
+                <th className="py-3.5 px-4">Deductions</th>
+                <th className="py-3.5 px-4">Net Salary</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4 rounded-r-2xl text-right">Payslip</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
+            <tbody className="divide-y divide-slate-100 text-slate-800">
               {records.map((rec) => (
-                <tr key={rec.id} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={rec.id} className="hover:bg-slate-50/80 transition-colors">
                   {isAdmin && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-4">
                       <div className="flex items-center gap-2.5">
                         {rec.employee?.avatarUrl ? (
-                          <img src={rec.employee.avatarUrl} alt="" className="w-7 h-7 rounded-lg object-cover" />
+                          <img src={rec.employee.avatarUrl} alt="" className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200" />
                         ) : (
-                          <div className="w-7 h-7 rounded-lg bg-indigo-600/30 text-indigo-400 font-bold flex items-center justify-center text-xs">
+                          <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
                             {rec.employee?.firstName?.[0] || 'E'}
                           </div>
                         )}
                         <div>
-                          <p className="font-semibold text-white">
+                          <p className="font-bold text-slate-900">
                             {rec.employee?.firstName} {rec.employee?.lastName}
                           </p>
-                          <span className="text-[10px] text-slate-400">{rec.employee?.department}</span>
+                          <span className="text-[11px] text-slate-700 font-semibold">{rec.employee?.department}</span>
                         </div>
                       </div>
                     </td>
                   )}
 
-                  <td className="py-3.5 px-4 font-mono font-medium text-white">
+                  <td className="py-4 px-4 font-mono font-bold text-slate-900">
                     {months.find((m) => m.num === rec.month)?.name} {rec.year}
                   </td>
 
-                  <td className="py-3.5 px-4 font-mono">${rec.basicSalary.toLocaleString()}</td>
-                  <td className="py-3.5 px-4 font-mono text-emerald-400">+${rec.allowances.toLocaleString()}</td>
-                  <td className="py-3.5 px-4 font-mono text-rose-400">-${rec.deductions.toLocaleString()}</td>
-                  <td className="py-3.5 px-4 font-mono font-bold text-indigo-300 text-sm">
+                  <td className="py-4 px-4 font-mono font-bold text-slate-900">${rec.basicSalary.toLocaleString()}</td>
+                  <td className="py-4 px-4 font-mono font-bold text-emerald-700">+${rec.allowances.toLocaleString()}</td>
+                  <td className="py-4 px-4 font-mono font-bold text-rose-700">-${rec.deductions.toLocaleString()}</td>
+                  <td className="py-4 px-4 font-mono font-extrabold text-indigo-700 text-sm">
                     ${rec.netSalary.toLocaleString()}
                   </td>
 
-                  <td className="py-3.5 px-4">
+                  <td className="py-4 px-4">
                     <Badge status={rec.status} />
                   </td>
 
-                  <td className="py-3.5 px-4 text-right">
+                  <td className="py-4 px-4 text-right">
                     <button
                       onClick={() => handleViewPayslip(rec.id)}
-                      className="px-3 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold text-xs transition-colors inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs transition-colors inline-flex items-center gap-1.5 shadow-2xs"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>View Slip</span>
@@ -435,65 +425,65 @@ export const PayrollPage: React.FC = () => {
         maxWidth="2xl"
       >
         {selectedPayslipData && (
-          <div className="space-y-6 text-xs text-slate-200">
+          <div className="space-y-6 text-xs text-slate-900">
             {/* Header Banner in Modal */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-950 to-indigo-950/60 border border-slate-800 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between shadow-2xs">
               <div>
-                <h3 className="font-extrabold text-base text-white font-['Outfit']">
+                <h3 className="font-extrabold text-base text-slate-900 font-['Outfit']">
                   {selectedPayslipData.company.name}
                 </h3>
-                <p className="text-slate-400 text-[11px]">{selectedPayslipData.company.tagline}</p>
-                <p className="text-[10px] text-slate-500 font-mono mt-1">{selectedPayslipData.payslipNumber}</p>
+                <p className="text-slate-700 text-[11px] font-semibold">{selectedPayslipData.company.tagline}</p>
+                <p className="text-[10px] text-slate-600 font-mono font-bold mt-1">{selectedPayslipData.payslipNumber}</p>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-bold uppercase text-indigo-400 tracking-wider">Statement Period</span>
-                <p className="font-bold text-white text-sm">{selectedPayslipData.period}</p>
+                <span className="text-[10px] font-bold uppercase text-indigo-700 tracking-wider">Statement Period</span>
+                <p className="font-extrabold text-slate-900 text-sm">{selectedPayslipData.period}</p>
                 <Badge status={selectedPayslipData.paymentStatus} />
               </div>
             </div>
 
             {/* Employee Info Grid */}
-            <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-slate-950/40 border border-slate-800 text-xs">
+            <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
               <div>
-                <span className="text-slate-500 block text-[10px] uppercase">Employee</span>
-                <strong className="text-white">{selectedPayslipData.employee.name}</strong>
-                <span className="text-slate-400 block text-[11px] font-mono">{selectedPayslipData.employee.code}</span>
+                <span className="text-slate-700 block text-[10px] uppercase font-bold">Employee</span>
+                <strong className="text-slate-900 text-sm font-bold">{selectedPayslipData.employee.name}</strong>
+                <span className="text-slate-700 block text-[11px] font-mono font-bold">{selectedPayslipData.employee.code}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[10px] uppercase">Department & Title</span>
-                <strong className="text-white">{selectedPayslipData.employee.department}</strong>
-                <span className="text-slate-400 block text-[11px]">{selectedPayslipData.employee.designation}</span>
+                <span className="text-slate-700 block text-[10px] uppercase font-bold">Department & Title</span>
+                <strong className="text-slate-900 text-sm font-bold">{selectedPayslipData.employee.department}</strong>
+                <span className="text-slate-700 block text-[11px] font-semibold">{selectedPayslipData.employee.designation}</span>
               </div>
             </div>
 
             {/* Breakdown Columns */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-                <h5 className="font-bold text-emerald-400 text-[11px] uppercase tracking-wider">Earnings & Allowances</h5>
-                <div className="divide-y divide-slate-800 text-xs">
+              <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                <h5 className="font-extrabold text-emerald-800 text-[11px] uppercase tracking-wider">Earnings & Allowances</h5>
+                <div className="divide-y divide-emerald-100/80 text-xs">
                   {selectedPayslipData.earnings.map((e: any, idx: number) => (
-                    <div key={idx} className="py-1.5 flex justify-between">
-                      <span className="text-slate-400">{e.label}</span>
-                      <span className="font-mono text-white">${e.amount.toLocaleString()}</span>
+                    <div key={idx} className="py-2 flex justify-between">
+                      <span className="text-slate-800 font-bold">{e.label}</span>
+                      <span className="font-mono text-slate-900 font-extrabold">${e.amount.toLocaleString()}</span>
                     </div>
                   ))}
-                  <div className="py-2 flex justify-between font-bold text-emerald-300">
+                  <div className="py-2 flex justify-between font-extrabold text-emerald-900">
                     <span>Gross Earnings</span>
                     <span className="font-mono">${selectedPayslipData.totals.grossEarnings.toLocaleString()}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-                <h5 className="font-bold text-rose-400 text-[11px] uppercase tracking-wider">Statutory Deductions</h5>
-                <div className="divide-y divide-slate-800 text-xs">
+              <div className="p-4 rounded-2xl bg-rose-50/50 border border-rose-100 space-y-2">
+                <h5 className="font-extrabold text-rose-800 text-[11px] uppercase tracking-wider">Statutory Deductions</h5>
+                <div className="divide-y divide-rose-100/80 text-xs">
                   {selectedPayslipData.deductions.map((d: any, idx: number) => (
-                    <div key={idx} className="py-1.5 flex justify-between">
-                      <span className="text-slate-400">{d.label}</span>
-                      <span className="font-mono text-white">-${d.amount.toFixed(0)}</span>
+                    <div key={idx} className="py-2 flex justify-between">
+                      <span className="text-slate-800 font-bold">{d.label}</span>
+                      <span className="font-mono text-slate-900 font-extrabold">-${d.amount.toFixed(0)}</span>
                     </div>
                   ))}
-                  <div className="py-2 flex justify-between font-bold text-rose-300">
+                  <div className="py-2 flex justify-between font-extrabold text-rose-900">
                     <span>Total Deductions</span>
                     <span className="font-mono">-${selectedPayslipData.totals.totalDeductions.toLocaleString()}</span>
                   </div>
@@ -502,14 +492,14 @@ export const PayrollPage: React.FC = () => {
             </div>
 
             {/* Net Amount Bar */}
-            <div className="p-4 rounded-xl bg-indigo-950/30 border border-indigo-500/30 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-between shadow-2xs">
               <div>
-                <span className="text-[10px] uppercase font-bold text-indigo-300 tracking-wider">Total Net Pay Disbursed</span>
-                <p className="text-2xl font-extrabold text-white font-mono">${selectedPayslipData.totals.netPayable.toLocaleString()} USD</p>
+                <span className="text-[10px] uppercase font-bold text-indigo-700 tracking-wider">Total Net Pay Disbursed</span>
+                <p className="text-2xl font-extrabold text-slate-900 font-mono">${selectedPayslipData.totals.netPayable.toLocaleString()} USD</p>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-6 h-6 text-indigo-400" />
-                <span className="text-[11px] text-indigo-300 font-medium">Digital Verification Stamp</span>
+                <ShieldCheck className="w-6 h-6 text-indigo-600" />
+                <span className="text-[11px] text-indigo-900 font-bold">Digital Verification Stamp</span>
               </div>
             </div>
 
@@ -518,14 +508,14 @@ export const PayrollPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsPayslipModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-slate-400 hover:text-white"
+                className="px-4 py-2 rounded-xl text-slate-700 hover:text-slate-900 font-bold"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={() => handleDownloadPDF(selectedPayslipData)}
-                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition-all flex items-center gap-2"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Official PDF Slip</span>

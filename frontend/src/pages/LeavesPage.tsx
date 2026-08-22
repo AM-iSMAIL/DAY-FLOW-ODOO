@@ -92,7 +92,6 @@ export const LeavesPage: React.FC = () => {
       setIsApplyModalOpen(false);
       setApplyForm({ leaveType: 'PAID', startDate: '', endDate: '', reason: '' });
       setToastMsg('Leave request submitted successfully for approval.');
-      // Dispatch sync event only after backend confirms success
       window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchLeaves();
     } catch (err: any) {
@@ -122,7 +121,6 @@ export const LeavesPage: React.FC = () => {
 
       setIsReviewModalOpen(false);
       setToastMsg(`Leave for ${selectedLeave.employee?.firstName} ${selectedLeave.employee?.lastName} was ${reviewAction.toLowerCase()} and attendance records synced.`);
-      // Dispatch sync event only after backend confirms success
       window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchLeaves();
     } catch (err: any) {
@@ -135,15 +133,15 @@ export const LeavesPage: React.FC = () => {
   const departments = ['ALL', 'Engineering', 'Design', 'Marketing', 'Finance', 'Human Resources', 'Sales'];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       {/* Toast Alert */}
       {toastMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-lg backdrop-blur-xl animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between shadow-sm animate-in fade-in">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>{toastMsg}</span>
           </div>
-          <button onClick={() => setToastMsg(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setToastMsg(null)} className="text-emerald-700 hover:text-emerald-950 font-bold">
             Dismiss
           </button>
         </div>
@@ -152,15 +150,17 @@ export const LeavesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white font-['Outfit']">Leave & Time-Off Management</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
+            Leave & Time-Off Management
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-700 font-semibold mt-1">
             {isAdmin ? 'Review requests, authorize time-offs, and track team availability' : 'Apply for paid annual leave, sick days, and track review status'}
           </p>
         </div>
 
         <button
           onClick={() => setIsApplyModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-600/20 transition-all flex items-center gap-2 self-start sm:self-auto hover:-translate-y-0.5"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Apply for Leave</span>
@@ -195,15 +195,15 @@ export const LeavesPage: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl flex flex-wrap items-center justify-between gap-4">
+      <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           {/* Status Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-400">
-            <Filter className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
+            <Filter className="w-3.5 h-3.5 text-indigo-600" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl glass-input text-xs focus:outline-none bg-slate-900 text-white"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none bg-slate-50 text-slate-900 font-semibold"
             >
               <option value="ALL">All Statuses</option>
               <option value="PENDING">Pending Review</option>
@@ -213,11 +213,11 @@ export const LeavesPage: React.FC = () => {
           </div>
 
           {/* Type Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-400">
+          <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl glass-input text-xs focus:outline-none bg-slate-900 text-white"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none bg-slate-50 text-slate-900 font-semibold"
             >
               <option value="ALL">All Leave Types</option>
               <option value="PAID">Paid Leave</option>
@@ -228,12 +228,12 @@ export const LeavesPage: React.FC = () => {
 
           {/* Department Filter (Admin) */}
           {isAdmin && (
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <Building2 className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-700 font-bold">
+              <Building2 className="w-3.5 h-3.5 text-indigo-600" />
               <select
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl glass-input text-xs focus:outline-none bg-slate-900 text-white"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none bg-slate-50 text-slate-900 font-semibold"
               >
                 {departments.map((d) => (
                   <option key={d} value={d}>
@@ -245,16 +245,16 @@ export const LeavesPage: React.FC = () => {
           )}
         </div>
 
-        <span className="text-xs text-slate-400 font-medium">
-          Showing <strong className="text-white">{leaves.length}</strong> leave requests
+        <span className="text-xs text-slate-700 font-bold">
+          Showing <strong className="text-slate-900">{leaves.length}</strong> leave requests
         </span>
       </div>
 
       {/* Auto-Sync Notice */}
-      <div className="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-500/20 text-xs text-indigo-300 flex items-center gap-3 backdrop-blur-xl">
-        <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+      <div className="p-4 rounded-3xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-950 flex items-center gap-3 shadow-2xs font-semibold">
+        <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
         <span>
-          <strong>Automated Attendance Calendar Sync:</strong> When an HR Administrator approves a leave request, corresponding dates are automatically marked as <code>LEAVE</code> on the attendance grid.
+          <strong className="text-indigo-900">Automated Attendance Calendar Sync:</strong> When an HR Administrator approves a leave request, corresponding dates are automatically marked as <code className="bg-indigo-100 px-1.5 py-0.5 rounded font-mono text-indigo-800 font-bold">LEAVE</code> on the attendance roster.
         </span>
       </div>
 
@@ -262,93 +262,93 @@ export const LeavesPage: React.FC = () => {
       {loading ? (
         <LoadingSpinner message="Fetching leave requests..." />
       ) : leaves.length === 0 ? (
-        <div className="p-12 text-center text-slate-500 text-xs bg-slate-900/40 rounded-3xl border border-slate-800">
-          <CalendarDays className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-          <p className="font-semibold text-slate-400">No leave requests found for this filter.</p>
+        <div className="p-12 text-center text-slate-700 text-xs bg-white rounded-3xl border border-slate-200 shadow-xs">
+          <CalendarDays className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+          <p className="font-bold text-slate-800">No leave requests found for this filter.</p>
         </div>
       ) : (
-        <div className="glass-panel p-6 rounded-3xl border border-slate-800/90 shadow-xl overflow-x-auto">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <thead className="bg-slate-50 text-slate-700 font-extrabold uppercase tracking-wider border-b border-slate-200">
               <tr>
-                {isAdmin && <th className="py-3 px-4 rounded-l-xl">Employee</th>}
-                <th className={`py-3 px-4 ${!isAdmin ? 'rounded-l-xl' : ''}`}>Leave Type</th>
-                <th className="py-3 px-4">Period</th>
-                <th className="py-3 px-4">Duration</th>
-                <th className="py-3 px-4">Reason</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Review Notes</th>
-                {isAdmin && <th className="py-3 px-4 rounded-r-xl text-right">Actions</th>}
+                {isAdmin && <th className="py-3.5 px-4 rounded-l-2xl">Employee</th>}
+                <th className={`py-3.5 px-4 ${!isAdmin ? 'rounded-l-2xl' : ''}`}>Leave Type</th>
+                <th className="py-3.5 px-4">Period</th>
+                <th className="py-3.5 px-4">Duration</th>
+                <th className="py-3.5 px-4">Reason</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4">Review Notes</th>
+                {isAdmin && <th className="py-3.5 px-4 rounded-r-2xl text-right">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
+            <tbody className="divide-y divide-slate-100 text-slate-800">
               {leaves.map((leave) => (
-                <tr key={leave.id} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={leave.id} className="hover:bg-slate-50/80 transition-colors">
                   {isAdmin && (
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-4">
                       <div className="flex items-center gap-2.5">
                         {leave.employee?.avatarUrl ? (
-                          <img src={leave.employee.avatarUrl} alt="" className="w-7 h-7 rounded-lg object-cover" />
+                          <img src={leave.employee.avatarUrl} alt="" className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200" />
                         ) : (
-                          <div className="w-7 h-7 rounded-lg bg-indigo-600/30 text-indigo-400 font-bold flex items-center justify-center text-xs">
+                          <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
                             {leave.employee?.firstName?.[0] || 'E'}
                           </div>
                         )}
                         <div>
-                          <p className="font-semibold text-white">
+                          <p className="font-bold text-slate-900">
                             {leave.employee?.firstName} {leave.employee?.lastName}
                           </p>
-                          <span className="text-[10px] text-slate-400">{leave.employee?.department}</span>
+                          <span className="text-[11px] text-slate-700 font-semibold">{leave.employee?.department}</span>
                         </div>
                       </div>
                     </td>
                   )}
 
-                  <td className="py-3.5 px-4">
+                  <td className="py-4 px-4">
                     <Badge status={leave.leaveType} />
                   </td>
 
-                  <td className="py-3.5 px-4 font-mono">
+                  <td className="py-4 px-4 font-mono font-bold text-slate-900">
                     {new Date(leave.startDate).toLocaleDateString()} → {new Date(leave.endDate).toLocaleDateString()}
                   </td>
 
-                  <td className="py-3.5 px-4 font-bold text-white">
+                  <td className="py-4 px-4 font-extrabold text-slate-900">
                     {leave.totalDays} day(s)
                   </td>
 
-                  <td className="py-3.5 px-4 max-w-xs truncate text-slate-300">
+                  <td className="py-4 px-4 max-w-xs truncate text-slate-800 font-semibold">
                     {leave.reason}
                   </td>
 
-                  <td className="py-3.5 px-4">
+                  <td className="py-4 px-4">
                     <Badge status={leave.status} />
                   </td>
 
-                  <td className="py-3.5 px-4 text-slate-400 italic text-[11px]">
+                  <td className="py-4 px-4 text-slate-800 italic text-[11px] font-medium">
                     {leave.adminComment ? `"${leave.adminComment}"` : leave.status === 'PENDING' ? 'Pending Review' : '—'}
                   </td>
 
                   {isAdmin && (
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-4 px-4 text-right">
                       {leave.status === 'PENDING' ? (
                         <div className="inline-flex items-center gap-2">
                           <button
                             onClick={() => openReviewModal(leave, 'APPROVED')}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold text-xs transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-colors flex items-center gap-1 shadow-2xs"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Approve</span>
                           </button>
                           <button
                             onClick={() => openReviewModal(leave, 'REJECTED')}
-                            className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold text-xs transition-colors flex items-center gap-1"
+                            className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-xs transition-colors flex items-center gap-1 shadow-2xs"
                           >
-                            <XCircle className="w-3.5 h-3.5" />
+                            <XCircle className="w-3.5 h-3.5 text-rose-600" />
                             <span>Reject</span>
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[10px] text-slate-500">Completed</span>
+                        <span className="text-[11px] text-slate-700 font-bold">Completed</span>
                       )}
                     </td>
                   )}
@@ -367,13 +367,13 @@ export const LeavesPage: React.FC = () => {
       >
         <form onSubmit={handleApplySubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
               Leave Classification
             </label>
             <select
               value={applyForm.leaveType}
               onChange={(e) => setApplyForm({ ...applyForm, leaveType: e.target.value })}
-              className="w-full p-2.5 rounded-xl glass-input bg-slate-900 text-white focus:outline-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               <option value="PAID">Paid Annual Leave</option>
               <option value="SICK">Sick Leave</option>
@@ -383,7 +383,7 @@ export const LeavesPage: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
                 From Date
               </label>
               <input
@@ -391,11 +391,11 @@ export const LeavesPage: React.FC = () => {
                 required
                 value={applyForm.startDate}
                 onChange={(e) => setApplyForm({ ...applyForm, startDate: e.target.value })}
-                className="w-full p-2.5 rounded-xl glass-input focus:outline-none"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
                 To Date
               </label>
               <input
@@ -403,13 +403,13 @@ export const LeavesPage: React.FC = () => {
                 required
                 value={applyForm.endDate}
                 onChange={(e) => setApplyForm({ ...applyForm, endDate: e.target.value })}
-                className="w-full p-2.5 rounded-xl glass-input focus:outline-none"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
               Reason / Remarks
             </label>
             <textarea
@@ -418,7 +418,7 @@ export const LeavesPage: React.FC = () => {
               placeholder="State reason for absence..."
               value={applyForm.reason}
               onChange={(e) => setApplyForm({ ...applyForm, reason: e.target.value })}
-              className="w-full p-2.5 rounded-xl glass-input focus:outline-none resize-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none"
             />
           </div>
 
@@ -426,14 +426,14 @@ export const LeavesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsApplyModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-slate-400 hover:text-white"
+              className="px-4 py-2 rounded-xl text-slate-700 hover:text-slate-900 font-bold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submittingApply}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/30 transition-all disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition-all disabled:opacity-50"
             >
               {submittingApply ? 'Submitting...' : 'Submit Application'}
             </button>
@@ -448,18 +448,18 @@ export const LeavesPage: React.FC = () => {
         title={`Review Leave Request: ${reviewAction}`}
       >
         <form onSubmit={handleReviewSubmit} className="space-y-4 text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
-            <p className="font-semibold text-white">
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <p className="font-bold text-slate-900 text-sm">
               {selectedLeave?.employee?.firstName} {selectedLeave?.employee?.lastName}
             </p>
-            <p className="text-slate-400 font-mono">
+            <p className="text-slate-800 font-mono font-bold">
               {selectedLeave?.leaveType} • {selectedLeave?.totalDays} day(s)
             </p>
-            <p className="text-slate-300 italic text-[11px]">"{selectedLeave?.reason}"</p>
+            <p className="text-slate-800 italic text-[11px] font-semibold">"{selectedLeave?.reason}"</p>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
               Admin Comment / Explanation
             </label>
             <textarea
@@ -467,7 +467,7 @@ export const LeavesPage: React.FC = () => {
               placeholder="Enter authorization comment or reason..."
               value={adminComment}
               onChange={(e) => setAdminComment(e.target.value)}
-              className="w-full p-2.5 rounded-xl glass-input focus:outline-none resize-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none"
             />
           </div>
 
@@ -475,17 +475,17 @@ export const LeavesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsReviewModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-slate-400 hover:text-white"
+              className="px-4 py-2 rounded-xl text-slate-700 hover:text-slate-900 font-bold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submittingReview}
-              className={`px-5 py-2.5 rounded-xl text-white font-semibold shadow-lg transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-white font-bold shadow-xs transition-all ${
                 reviewAction === 'APPROVED'
-                  ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30'
-                  : 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/30'
+                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  : 'bg-rose-600 hover:bg-rose-700'
               }`}
             >
               {submittingReview ? 'Processing...' : `Confirm ${reviewAction}`}

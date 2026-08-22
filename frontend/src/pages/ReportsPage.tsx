@@ -86,19 +86,21 @@ export const ReportsPage: React.FC = () => {
   const { kpis, departmentDistribution } = analytics;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white font-['Outfit']">Executive Reports & Analytics</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
+            Executive Reports & Analytics
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-700 font-semibold mt-1">
             High-level workforce compliance, absenteeism patterns, and organizational efficiency metrics
           </p>
         </div>
 
         <button
           onClick={handleExportFullReport}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-600/20 transition-all flex items-center gap-2 self-start sm:self-auto hover:-translate-y-0.5"
         >
           <Download className="w-4 h-4" />
           <span>Export Full CSV Audit</span>
@@ -140,46 +142,62 @@ export const ReportsPage: React.FC = () => {
       {/* Deep Analytics Visuals */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Absenteeism by Day of Week */}
-        <div className="glass-panel p-6 rounded-3xl border border-slate-800/90 shadow-xl">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
           <div className="mb-4">
-            <h3 className="text-base font-bold text-white font-['Outfit']">Absenteeism Pattern by Weekday</h3>
-            <p className="text-xs text-slate-400">Historical trend across working days</p>
+            <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Absenteeism Pattern by Weekday</h3>
+            <p className="text-xs text-slate-700 font-semibold">Historical trend across working days</p>
           </div>
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dayOfWeekData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="day" stroke="#64748b" fontSize={11} />
-                <YAxis stroke="#64748b" fontSize={11} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                <XAxis dataKey="day" stroke="#64748b" fontSize={11} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+                <YAxis stroke="#64748b" fontSize={11} unit="%" axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', fontSize: '12px' }}
+                  contentStyle={{
+                    backgroundColor: '#ffffff',
+                    borderColor: '#cbd5e1',
+                    borderRadius: '16px',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
+                    color: '#0f172a',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
                 />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="present" fill="#6366f1" radius={[4, 4, 0, 0]} name="Present %" />
-                <Bar dataKey="absent" fill="#f43f5e" radius={[4, 4, 0, 0]} name="Absent %" />
+                <Legend wrapperStyle={{ fontSize: '11px', color: '#1e293b', fontWeight: 600 }} />
+                <Bar dataKey="present" fill="#6366f1" radius={[6, 6, 0, 0]} name="Present %" />
+                <Bar dataKey="absent" fill="#f43f5e" radius={[6, 6, 0, 0]} name="Absent %" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Department Workforce Metrics */}
-        <div className="glass-panel p-6 rounded-3xl border border-slate-800/90 shadow-xl">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
           <div className="mb-4">
-            <h3 className="text-base font-bold text-white font-['Outfit']">Departmental Distribution</h3>
-            <p className="text-xs text-slate-400">Headcount allocation by team</p>
+            <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Departmental Distribution</h3>
+            <p className="text-xs text-slate-700 font-semibold">Headcount allocation by team</p>
           </div>
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={departmentDistribution} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis type="number" stroke="#64748b" fontSize={11} />
-                <YAxis dataKey="name" type="category" stroke="#64748b" fontSize={10} width={90} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
+                <XAxis type="number" stroke="#64748b" fontSize={11} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+                <YAxis dataKey="name" type="category" stroke="#64748b" fontSize={10} width={90} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px', fontSize: '12px' }}
+                  contentStyle={{
+                    backgroundColor: '#ffffff',
+                    borderColor: '#cbd5e1',
+                    borderRadius: '16px',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
+                    color: '#0f172a',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
                 />
-                <Bar dataKey="count" fill="#10b981" radius={[0, 4, 4, 0]} name="Employees" />
+                <Bar dataKey="count" fill="#10b981" radius={[0, 6, 6, 0]} name="Employees" />
               </BarChart>
             </ResponsiveContainer>
           </div>

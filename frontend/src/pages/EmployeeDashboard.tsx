@@ -147,7 +147,6 @@ export const EmployeeDashboard: React.FC = () => {
           ? `Checked in with Verified GPS Location (${coords.latitude.toFixed(4)}, ${coords.longitude?.toFixed(4)})!`
           : 'Checked in successfully! Have a productive workday.'
       );
-      // Dispatch sync event only after backend confirms success
       window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchData();
     } catch (err: any) {
@@ -169,7 +168,6 @@ export const EmployeeDashboard: React.FC = () => {
         record: res.data.record,
       });
       setToastMsg('Checked out successfully! Total workday hours recorded.');
-      // Dispatch sync event only after backend confirms success
       window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchData();
     } catch (err: any) {
@@ -187,7 +185,6 @@ export const EmployeeDashboard: React.FC = () => {
       setIsLeaveModalOpen(false);
       setLeaveForm({ leaveType: 'PAID', startDate: '', endDate: '', reason: '' });
       setToastMsg('Leave application submitted for managerial review.');
-      // Dispatch sync event only after backend confirms success
       window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchData();
     } catch (err: any) {
@@ -202,17 +199,17 @@ export const EmployeeDashboard: React.FC = () => {
   const emp = user?.employee;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-lg backdrop-blur-xl animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between shadow-sm animate-in fade-in">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span>{toastMsg}</span>
           </div>
           <button
             onClick={() => setToastMsg(null)}
-            className="text-emerald-400 hover:text-white"
+            className="text-emerald-700 hover:text-emerald-950 font-bold"
           >
             Dismiss
           </button>
@@ -220,20 +217,18 @@ export const EmployeeDashboard: React.FC = () => {
       )}
 
       {/* Hero Welcome Banner */}
-      <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-indigo-950/80 via-slate-900 to-slate-900 border border-slate-800 shadow-xl overflow-hidden backdrop-blur-xl">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        
+      <div className="relative rounded-3xl p-6 sm:p-8 bg-white border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-medium">
-              <MapPin className="w-3 h-3" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold">
+              <MapPin className="w-3.5 h-3.5 text-indigo-600" />
               <span>Headquarters • San Francisco</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-['Outfit'] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
               Welcome back, {emp?.firstName || 'Colleague'}!
             </h1>
-            <p className="text-slate-400 text-xs max-w-xl">
-              {emp?.designation} • {emp?.department} • ID: <span className="font-mono text-slate-300">{emp?.employeeCode}</span>
+            <p className="text-slate-700 text-xs sm:text-sm font-semibold max-w-xl">
+              {emp?.designation} • {emp?.department} • ID: <span className="font-mono text-slate-900 font-bold">{emp?.employeeCode}</span>
             </p>
           </div>
 
@@ -241,16 +236,16 @@ export const EmployeeDashboard: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsLeaveModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2"
+              className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-600/20 transition-all flex items-center gap-2 hover:-translate-y-0.5"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Apply for Leave</span>
             </button>
             <Link
               to="/payroll"
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all flex items-center gap-2"
+              className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-950 text-xs font-bold border border-slate-200 transition-all flex items-center gap-2 shadow-2xs hover:-translate-y-0.5"
             >
-              <CreditCard className="w-4 h-4 text-indigo-400" />
+              <CreditCard className="w-4 h-4 text-indigo-600" />
               <span>View Payslip</span>
             </Link>
           </div>
@@ -260,15 +255,15 @@ export const EmployeeDashboard: React.FC = () => {
       {/* Main Grid: Attendance Punch Widget & KPI Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Attendance Live Punch Card */}
-        <div className="glass-panel p-6 rounded-3xl border border-slate-800/90 shadow-xl flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between relative overflow-hidden">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white font-['Outfit']">Workday Clock</h3>
-                <p className="text-[11px] text-slate-400">Daily punch-in tracker</p>
+                <h3 className="text-sm font-bold text-slate-900 font-['Outfit']">Workday Clock</h3>
+                <p className="text-[11px] text-slate-700 font-semibold">Daily punch-in tracker</p>
               </div>
             </div>
             {todayAttendance?.checkedIn ? (
@@ -282,13 +277,13 @@ export const EmployeeDashboard: React.FC = () => {
 
           {/* Stopwatch Display */}
           <div className="py-8 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
               {todayAttendance?.checkedOut ? 'Completed Workday Duration' : 'Active Shift Stopwatch'}
             </p>
-            <div className="text-4xl font-extrabold text-white font-mono tracking-wider text-indigo-400">
+            <div className="text-4xl sm:text-5xl font-extrabold text-indigo-700 font-mono tracking-wider">
               {elapsedTime}
             </div>
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-700 font-semibold mt-2">
               {todayAttendance?.checkedOut && todayAttendance?.record?.checkOut
                 ? `Shift finished at ${new Date(todayAttendance.record.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
                 : todayAttendance?.record?.checkIn
@@ -298,12 +293,12 @@ export const EmployeeDashboard: React.FC = () => {
           </div>
 
           {/* Punch Actions */}
-          <div className="pt-4 border-t border-slate-800">
+          <div className="pt-4 border-t border-slate-100">
             {!todayAttendance?.checkedIn && !todayAttendance?.checkedOut ? (
               <button
                 onClick={handleCheckIn}
                 disabled={punchLoading}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 <PlayCircle className="w-4 h-4" />
                 <span>Check In Now</span>
@@ -312,13 +307,13 @@ export const EmployeeDashboard: React.FC = () => {
               <button
                 onClick={handleCheckOut}
                 disabled={punchLoading}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-rose-600/30 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 <StopCircle className="w-4 h-4" />
                 <span>Check Out (End Day)</span>
               </button>
             ) : (
-              <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400 font-medium">
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-800 font-bold">
                 Day completed ({todayAttendance?.record?.totalHours || 0} hrs recorded)
               </div>
             )}
@@ -363,15 +358,15 @@ export const EmployeeDashboard: React.FC = () => {
       </div>
 
       {/* Recent Personal Attendance Log Table */}
-      <div className="glass-panel p-6 rounded-3xl border border-slate-800/90 shadow-xl">
+      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-bold text-white font-['Outfit']">Recent Attendance History</h3>
-            <p className="text-xs text-slate-400">Past shifts and time logs</p>
+            <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Recent Attendance History</h3>
+            <p className="text-xs text-slate-700 font-semibold">Past shifts and time logs</p>
           </div>
           <Link
             to="/attendance"
-            className="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1"
+            className="text-xs text-indigo-700 hover:text-indigo-900 font-bold flex items-center gap-1 hover:underline"
           >
             <span>View Full Calendar</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -380,35 +375,35 @@ export const EmployeeDashboard: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <thead className="bg-slate-50 text-slate-700 font-extrabold uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4 rounded-l-xl">Date</th>
-                <th className="py-3 px-4">Check In</th>
-                <th className="py-3 px-4">Check Out</th>
-                <th className="py-3 px-4">Total Hours</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 rounded-r-xl">Notes</th>
+                <th className="py-3.5 px-4 rounded-l-2xl">Date</th>
+                <th className="py-3.5 px-4">Check In</th>
+                <th className="py-3.5 px-4">Check Out</th>
+                <th className="py-3.5 px-4">Total Hours</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4 rounded-r-2xl">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-300">
+            <tbody className="divide-y divide-slate-100 text-slate-800">
               {recentAttendance.map((rec) => (
-                <tr key={rec.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-medium text-white">{rec.date}</td>
-                  <td className="py-3.5 px-4">
+                <tr key={rec.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="py-4 px-4 font-mono font-bold text-slate-900">{rec.date}</td>
+                  <td className="py-4 px-4 font-mono font-bold text-slate-900">
                     {rec.checkIn
                       ? new Date(rec.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                       : '—'}
                   </td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-4 px-4 font-mono font-bold text-slate-900">
                     {rec.checkOut
                       ? new Date(rec.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                       : '—'}
                   </td>
-                  <td className="py-3.5 px-4 font-semibold">{rec.totalHours ? `${rec.totalHours} hrs` : '—'}</td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-4 px-4 font-extrabold text-slate-900">{rec.totalHours ? `${rec.totalHours} hrs` : '—'}</td>
+                  <td className="py-4 px-4">
                     <Badge status={rec.status} />
                   </td>
-                  <td className="py-3.5 px-4 text-slate-400">{rec.notes || 'Normal workday punch'}</td>
+                  <td className="py-4 px-4 text-slate-800 font-semibold">{rec.notes || 'Normal workday punch'}</td>
                 </tr>
               ))}
             </tbody>
@@ -424,13 +419,13 @@ export const EmployeeDashboard: React.FC = () => {
       >
         <form onSubmit={handleApplyLeave} className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
               Leave Type
             </label>
             <select
               value={leaveForm.leaveType}
               onChange={(e) => setLeaveForm({ ...leaveForm, leaveType: e.target.value })}
-              className="w-full p-2.5 rounded-xl glass-input bg-slate-900 text-white focus:outline-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               <option value="PAID">Paid Annual Leave ({leaveBalances?.remainingPaid || 0} days remaining)</option>
               <option value="SICK">Sick Leave ({leaveBalances?.remainingSick || 0} days remaining)</option>
@@ -440,7 +435,7 @@ export const EmployeeDashboard: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
                 Start Date
               </label>
               <input
@@ -448,11 +443,11 @@ export const EmployeeDashboard: React.FC = () => {
                 required
                 value={leaveForm.startDate}
                 onChange={(e) => setLeaveForm({ ...leaveForm, startDate: e.target.value })}
-                className="w-full p-2.5 rounded-xl glass-input focus:outline-none"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
                 End Date
               </label>
               <input
@@ -460,13 +455,13 @@ export const EmployeeDashboard: React.FC = () => {
                 required
                 value={leaveForm.endDate}
                 onChange={(e) => setLeaveForm({ ...leaveForm, endDate: e.target.value })}
-                className="w-full p-2.5 rounded-xl glass-input focus:outline-none"
+                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-slate-800 uppercase tracking-wider mb-1.5">
               Reason / Remarks
             </label>
             <textarea
@@ -475,7 +470,7 @@ export const EmployeeDashboard: React.FC = () => {
               placeholder="Please describe the reason for your time-off request..."
               value={leaveForm.reason}
               onChange={(e) => setLeaveForm({ ...leaveForm, reason: e.target.value })}
-              className="w-full p-2.5 rounded-xl glass-input focus:outline-none resize-none"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none"
             />
           </div>
 
@@ -483,14 +478,14 @@ export const EmployeeDashboard: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsLeaveModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-slate-400 hover:text-white"
+              className="px-4 py-2 rounded-xl text-slate-700 hover:text-slate-900 font-bold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={leaveSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-md shadow-indigo-600/30 transition-all disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition-all disabled:opacity-50"
             >
               {leaveSubmitting ? 'Submitting...' : 'Submit Application'}
             </button>
