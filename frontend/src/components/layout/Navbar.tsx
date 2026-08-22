@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useSidebar } from '../../context/SidebarContext';
 import {
   Bell,
   CheckCircle,
@@ -17,6 +18,7 @@ import { Link } from 'react-router-dom';
 
 export const Navbar: React.FC = () => {
   const { user, logout, demoLogin } = useAuth();
+  const { isCollapsed, isMobileOpen, toggleCollapse, toggleMobile } = useSidebar();
   const [time, setTime] = useState<string>('');
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
@@ -91,9 +93,48 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-40 shadow-xs">
-      {/* Brand / Logo & Tagline */}
-      <div className="flex items-center gap-4">
+    <header className="h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+      {/* Brand / Logo & Hamburger */}
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Hamburger / Sidebar Toggle Button */}
+        <button
+          onClick={() => {
+            if (window.innerWidth < 768) {
+              toggleMobile();
+            } else {
+              toggleCollapse();
+            }
+          }}
+          aria-label={
+            isMobileOpen
+              ? 'Close navigation menu'
+              : isCollapsed
+              ? 'Expand navigation sidebar'
+              : 'Collapse navigation sidebar'
+          }
+          aria-expanded={isMobileOpen || !isCollapsed}
+          className="p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition-all border border-slate-200/80 bg-white shadow-2xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          <div className="w-4 h-4 flex flex-col justify-center items-center gap-1">
+            <span
+              className={`h-0.5 w-3.5 bg-slate-800 rounded-full transition-all duration-200 ${
+                isMobileOpen ? 'rotate-45 translate-y-1.5 bg-indigo-600' : ''
+              }`}
+            />
+            <span
+              className={`h-0.5 w-3.5 bg-slate-800 rounded-full transition-all duration-200 ${
+                isMobileOpen ? 'opacity-0' : ''
+              }`}
+            />
+            <span
+              className={`h-0.5 w-3.5 bg-slate-800 rounded-full transition-all duration-200 ${
+                isMobileOpen ? '-rotate-45 -translate-y-1.5 bg-indigo-600' : ''
+              }`}
+            />
+          </div>
+        </button>
+
         <Link to="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
             <Sparkles className="w-5 h-5 text-white" />

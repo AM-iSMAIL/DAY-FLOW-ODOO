@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { LucideIcon } from 'lucide-react';
 
 interface StatCardProps {
@@ -13,6 +13,79 @@ interface StatCardProps {
   };
 }
 
+const useCountUp = (target: string | number, duration = 600) => {
+  const [display, setDisplay] = useState<string | number>(() => {
+    // Respect reduced motion: return target directly
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return target;
+    }
+    return typeof target === 'number' ? 0 : target;
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(target);
+      return;
+    }
+
+    if (typeof target === 'number') {
+      const startTime = performance.now();
+      const frame = (now: number) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * easeOut);
+        setDisplay(current);
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          setDisplay(target);
+        }
+      };
+      const raf = requestAnimationFrame(frame);
+      return () => cancelAnimationFrame(raf);
+    } else if (typeof target === 'string') {
+      const match = target.match(/^([^\d.-]*)([\d,.]+)([^\d]*)$/);
+      if (!match) {
+        setDisplay(target);
+        return;
+      }
+      const prefix = match[1];
+      const numStr = match[2].replace(/,/g, '');
+      const suffix = match[3];
+      const parsedNum = parseFloat(numStr);
+      const isFloat = numStr.includes('.');
+      const decimals = isFloat ? numStr.split('.')[1].length : 0;
+
+      if (isNaN(parsedNum)) {
+        setDisplay(target);
+        return;
+      }
+
+      const startTime = performance.now();
+      const frame = (now: number) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = parsedNum * easeOut;
+        const formatted = isFloat
+          ? current.toFixed(decimals)
+          : Math.round(current).toLocaleString();
+        setDisplay(`${prefix}${formatted}${suffix}`);
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          setDisplay(target);
+        }
+      };
+      const raf = requestAnimationFrame(frame);
+      return () => cancelAnimationFrame(raf);
+    } else {
+      setDisplay(target);
+    }
+  }, [target, duration]);
+
+  return display;
+};
+
 export const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
@@ -21,6 +94,8 @@ export const StatCard: React.FC<StatCardProps> = ({
   color = 'indigo',
   trend,
 }) => {
+  const animatedValue = useCountUp(value);
+
   const colorMap = {
     indigo: {
       bg: 'bg-indigo-50',
@@ -63,7 +138,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       </div>
       <div className="mt-4">
         <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
-          {value}
+          {animatedValue}
         </p>
         <div className="mt-1.5 flex items-center justify-between gap-2">
           {subtitle && <p className="text-xs text-slate-700 font-semibold truncate">{subtitle}</p>}

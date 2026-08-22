@@ -169,39 +169,47 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* 4 Key Executive Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-up delay-100">
-        <StatCard
-          title="Total Workforce"
-          value={kpis.totalEmployees}
-          subtitle="100% active contracts"
-          icon={Users}
-          color="indigo"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="animate-fade-up delay-0">
+          <StatCard
+            title="Total Workforce"
+            value={kpis.totalEmployees}
+            subtitle="100% active contracts"
+            icon={Users}
+            color="indigo"
+          />
+        </div>
 
-        <StatCard
-          title="Today's Attendance"
-          value={`${kpis.attendanceRate}%`}
-          subtitle={`${kpis.presentToday} Present • ${kpis.onLeaveToday} Leave`}
-          icon={CalendarCheck}
-          color="emerald"
-          trend={{ value: '3.8% this week', isPositive: true }}
-        />
+        <div className="animate-fade-up delay-50">
+          <StatCard
+            title="Today's Attendance"
+            value={`${kpis.attendanceRate}%`}
+            subtitle={`${kpis.presentToday} Present • ${kpis.onLeaveToday} Leave`}
+            icon={CalendarCheck}
+            color="emerald"
+            trend={{ value: '3.8% this week', isPositive: true }}
+          />
+        </div>
 
-        <StatCard
-          title="Pending Leave Reviews"
-          value={kpis.pendingLeaves}
-          subtitle="Awaiting HR sign-off"
-          icon={CalendarDays}
-          color={kpis.pendingLeaves > 0 ? 'amber' : 'indigo'}
-        />
+        <div className="animate-fade-up delay-100">
+          <StatCard
+            title="Pending Leave Reviews"
+            value={kpis.pendingLeaves}
+            subtitle="Awaiting HR sign-off"
+            icon={CalendarDays}
+            color={kpis.pendingLeaves > 0 ? 'amber' : 'indigo'}
+          />
+        </div>
 
-        <StatCard
-          title="Monthly Payroll Expense"
-          value={`$${kpis.totalPayroll.toLocaleString()}`}
-          subtitle="Processed cycle"
-          icon={CreditCard}
-          color="purple"
-        />
+        <div className="animate-fade-up delay-150">
+          <StatCard
+            title="Monthly Payroll Expense"
+            value={`$${kpis.totalPayroll.toLocaleString()}`}
+            subtitle="Processed cycle"
+            icon={CreditCard}
+            color="purple"
+          />
+        </div>
       </div>
 
       {/* Intelligent AI Insights Section */}
@@ -254,7 +262,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Charts Row: 14-day Trend & Department Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-up delay-300">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-up delay-250">
         {/* Attendance Trend Area Chart */}
         <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
@@ -355,7 +363,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Pending Leave Requests Review Table */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs animate-fade-up delay-400">
+      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs animate-fade-up delay-300">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Pending Leave Authorizations</h3>
