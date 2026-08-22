@@ -75,6 +75,13 @@ export const LeavesPage: React.FC = () => {
 
   useEffect(() => {
     fetchLeaves();
+    const handleSync = () => {
+      fetchLeaves();
+    };
+    window.addEventListener('dayflow:sync', handleSync);
+    return () => {
+      window.removeEventListener('dayflow:sync', handleSync);
+    };
   }, [statusFilter, typeFilter, deptFilter]);
 
   const handleApplySubmit = async (e: React.FormEvent) => {
@@ -85,6 +92,8 @@ export const LeavesPage: React.FC = () => {
       setIsApplyModalOpen(false);
       setApplyForm({ leaveType: 'PAID', startDate: '', endDate: '', reason: '' });
       setToastMsg('Leave request submitted successfully for approval.');
+      // Dispatch sync event only after backend confirms success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchLeaves();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Failed to apply for leave');
@@ -113,6 +122,8 @@ export const LeavesPage: React.FC = () => {
 
       setIsReviewModalOpen(false);
       setToastMsg(`Leave for ${selectedLeave.employee?.firstName} ${selectedLeave.employee?.lastName} was ${reviewAction.toLowerCase()} and attendance records synced.`);
+      // Dispatch sync event only after backend confirms success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchLeaves();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Failed to review leave request');

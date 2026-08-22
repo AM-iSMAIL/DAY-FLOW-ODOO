@@ -64,31 +64,56 @@ export const EmployeeDashboard: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+    const handleSync = () => {
+      fetchData();
+    };
+    window.addEventListener('dayflow:sync', handleSync);
+    return () => {
+      window.removeEventListener('dayflow:sync', handleSync);
+    };
   }, []);
 
-  // Timer calculation
+  // Timer calculation & Completed Shift calculation
   useEffect(() => {
-    if (!todayAttendance?.checkedIn || !todayAttendance.record?.checkIn) {
+    if (!todayAttendance?.record?.checkIn) {
       setElapsedTime('00:00:00');
       return;
     }
 
     const checkInTime = new Date(todayAttendance.record.checkIn).getTime();
 
-    const updateTimer = () => {
-      const now = new Date().getTime();
-      const diffMs = Math.max(0, now - checkInTime);
+    // If already checked out, calculate exact finalized elapsed shift duration
+    if (todayAttendance.checkedOut && todayAttendance.record.checkOut) {
+      const checkOutTime = new Date(todayAttendance.record.checkOut).getTime();
+      const diffMs = Math.max(0, checkOutTime - checkInTime);
       const hrs = Math.floor(diffMs / (1000 * 60 * 60));
       const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
       const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
       setElapsedTime(
         `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
       );
-    };
+      return;
+    }
 
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-    return () => clearInterval(interval);
+    // If currently active (checked in and not checked out), run live ticker
+    if (todayAttendance.checkedIn) {
+      const updateTimer = () => {
+        const now = new Date().getTime();
+        const diffMs = Math.max(0, now - checkInTime);
+        const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+        const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+        setElapsedTime(
+          `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+        );
+      };
+
+      updateTimer();
+      const interval = setInterval(updateTimer, 1000);
+      return () => clearInterval(interval);
+    }
+
+    setElapsedTime('00:00:00');
   }, [todayAttendance]);
 
   const handleCheckIn = async () => {
@@ -122,6 +147,8 @@ export const EmployeeDashboard: React.FC = () => {
           ? `Checked in with Verified GPS Location (${coords.latitude.toFixed(4)}, ${coords.longitude?.toFixed(4)})!`
           : 'Checked in successfully! Have a productive workday.'
       );
+      // Dispatch sync event only after backend confirms success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchData();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Check in failed');
@@ -142,6 +169,8 @@ export const EmployeeDashboard: React.FC = () => {
         record: res.data.record,
       });
       setToastMsg('Checked out successfully! Total workday hours recorded.');
+      // Dispatch sync event only after backend confirms success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchData();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Check out failed');
@@ -158,6 +187,8 @@ export const EmployeeDashboard: React.FC = () => {
       setIsLeaveModalOpen(false);
       setLeaveForm({ leaveType: 'PAID', startDate: '', endDate: '', reason: '' });
       setToastMsg('Leave application submitted for managerial review.');
+      // Dispatch sync event only after backend confirms success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchData();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Failed to submit leave');
@@ -243,7 +274,7 @@ export const EmployeeDashboard: React.FC = () => {
             {todayAttendance?.checkedIn ? (
               <Badge status="PRESENT" />
             ) : todayAttendance?.checkedOut ? (
-              <Badge status="HALF_DAY" />
+              <Badge status={todayAttendance?.record?.status || "PRESENT"} />
             ) : (
               <Badge status="ABSENT" />
             )}
@@ -252,13 +283,15 @@ export const EmployeeDashboard: React.FC = () => {
           {/* Stopwatch Display */}
           <div className="py-8 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-              Active Shift Stopwatch
+              {todayAttendance?.checkedOut ? 'Completed Workday Duration' : 'Active Shift Stopwatch'}
             </p>
             <div className="text-4xl font-extrabold text-white font-mono tracking-wider text-indigo-400">
               {elapsedTime}
             </div>
             <p className="text-xs text-slate-400 mt-2">
-              {todayAttendance?.record?.checkIn
+              {todayAttendance?.checkedOut && todayAttendance?.record?.checkOut
+                ? `Shift finished at ${new Date(todayAttendance.record.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                : todayAttendance?.record?.checkIn
                 ? `Checked in at ${new Date(todayAttendance.record.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
                 : 'No punch recorded yet today'}
             </p>

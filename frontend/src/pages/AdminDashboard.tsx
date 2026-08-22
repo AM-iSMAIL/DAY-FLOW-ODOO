@@ -63,6 +63,19 @@ export const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     fetchDashboardData();
+
+    const handleSync = () => {
+      fetchDashboardData();
+    };
+
+    window.addEventListener('dayflow:sync', handleSync);
+    // Background fallback polling
+    const interval = setInterval(fetchDashboardData, 20000);
+
+    return () => {
+      window.removeEventListener('dayflow:sync', handleSync);
+      clearInterval(interval);
+    };
   }, []);
 
   const openReview = (leave: LeaveRequest, action: 'APPROVED' | 'REJECTED') => {
@@ -85,6 +98,8 @@ export const AdminDashboard: React.FC = () => {
 
       setReviewModalOpen(false);
       setToastMsg(`Leave request for ${selectedLeave.employee?.firstName} ${selectedLeave.employee?.lastName} was ${reviewAction.toLowerCase()}!`);
+      // Dispatch sync event only after backend confirms success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchDashboardData();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Failed to review leave request');

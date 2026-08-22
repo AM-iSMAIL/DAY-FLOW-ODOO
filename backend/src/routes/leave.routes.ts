@@ -6,17 +6,29 @@ import { logAudit } from '../middleware/audit';
 
 const router = Router();
 
-// Helper to calculate days between dates (inclusive of weekdays)
-function getDatesInRange(startDate: Date, endDate: Date): string[] {
+// Helper to calculate days between dates (inclusive of weekdays, excluding Sat/Sun)
+function getDatesInRange(startDateInput: Date | string, endDateInput: Date | string): string[] {
   const dates: string[] = [];
-  const curr = new Date(startDate);
-  while (curr <= endDate) {
-    const day = curr.getDay();
+  const startStr = typeof startDateInput === 'string'
+    ? startDateInput.split('T')[0]
+    : startDateInput.toISOString().split('T')[0];
+  const endStr = typeof endDateInput === 'string'
+    ? endDateInput.split('T')[0]
+    : endDateInput.toISOString().split('T')[0];
+
+  const [sY, sM, sD] = startStr.split('-').map(Number);
+  const [eY, eM, eD] = endStr.split('-').map(Number);
+
+  const curr = new Date(Date.UTC(sY, sM - 1, sD));
+  const end = new Date(Date.UTC(eY, eM - 1, eD));
+
+  while (curr <= end) {
+    const day = curr.getUTCDay();
     if (day !== 0 && day !== 6) {
-      // Exclude weekends
+      // Exclude weekends (0 = Sun, 6 = Sat)
       dates.push(curr.toISOString().split('T')[0]);
     }
-    curr.setDate(curr.getDate() + 1);
+    curr.setUTCDate(curr.getUTCDate() + 1);
   }
   return dates;
 }
@@ -37,14 +49,20 @@ router.post('/apply', requireAuth, async (req: Request, res: Response) => {
     });
 
     const data = applySchema.parse(req.body);
-    const start = new Date(data.startDate);
-    const end = new Date(data.endDate);
+    const startStr = data.startDate.split('T')[0];
+    const endStr = data.endDate.split('T')[0];
+
+    const [sY, sM, sD] = startStr.split('-').map(Number);
+    const [eY, eM, eD] = endStr.split('-').map(Number);
+
+    const start = new Date(Date.UTC(sY, sM - 1, sD, 0, 0, 0));
+    const end = new Date(Date.UTC(eY, eM - 1, eD, 23, 59, 59));
 
     if (end < start) {
       return res.status(400).json({ error: 'End date cannot be earlier than start date.' });
     }
 
-    const validDays = getDatesInRange(start, end);
+    const validDays = getDatesInRange(startStr, endStr);
     const totalDays = Math.max(1, validDays.length);
 
     const leave = await prisma.leaveRequest.create({

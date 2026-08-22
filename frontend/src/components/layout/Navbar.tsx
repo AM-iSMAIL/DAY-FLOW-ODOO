@@ -48,10 +48,22 @@ export const Navbar: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!user) return;
     loadNotifications();
-    const interval = setInterval(loadNotifications, 20000);
-    return () => clearInterval(interval);
-  }, []);
+
+    const handleSync = () => {
+      loadNotifications();
+    };
+
+    window.addEventListener('dayflow:sync', handleSync);
+    // Fallback polling for background state
+    const interval = setInterval(loadNotifications, 15000);
+
+    return () => {
+      window.removeEventListener('dayflow:sync', handleSync);
+      clearInterval(interval);
+    };
+  }, [user]);
 
   const handleMarkAllRead = async () => {
     try {
