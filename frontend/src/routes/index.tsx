@@ -279,7 +279,7 @@ function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            Backend API: <code className="rounded bg-muted px-1.5 py-0.5 text-[0.7rem]">http://localhost:5000/api</code>
+            Backend API: <code className="rounded bg-muted px-1.5 py-0.5 text-[0.7rem] text-primary">Connected to /api</code>
           </p>
         </div>
       </section>

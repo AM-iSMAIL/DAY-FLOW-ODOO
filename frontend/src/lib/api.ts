@@ -1,6 +1,4 @@
-// API Client connecting Frontend to Dayflow Express REST Backend
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'dayflow.auth.token';
 const USER_KEY = 'dayflow.auth.user';
 
