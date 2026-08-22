@@ -2,6 +2,7 @@
 > *Every workday, perfectly aligned.* (প্রতিদিন, aligned.)
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://frontend-kappa-five-v6rjsubw6f.vercel.app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)]()
 [![Stack](https://img.shields.io/badge/Tech-React19%20%7C%20Node.js%20%7C%20Prisma%20%7C%20PostgreSQL%20%7C%20Docker-blue.svg)]()
 
