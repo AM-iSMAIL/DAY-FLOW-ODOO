@@ -112,7 +112,7 @@ function initSession(): Session | null {
   return null;
 }
 
-let state: DayflowState = {
+export let state: DayflowState = {
   ...empty,
   session: typeof window !== "undefined" ? initSession() : null,
 };
@@ -120,7 +120,7 @@ let state: DayflowState = {
 let hydrated = false;
 const listeners = new Set<() => void>();
 
-function commit(next: DayflowState) {
+export function commit(next: DayflowState) {
   state = next;
   listeners.forEach((l) => l());
 }
