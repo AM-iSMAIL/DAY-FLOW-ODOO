@@ -32,3 +32,5 @@ Thumbs.db
 # Logs & Temp
 logs/
 *.log
+
+.vercel

@@ -5,7 +5,7 @@ import { Sidebar } from './Sidebar';
 
 export const AppLayout: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col font-['Inter']">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-['Inter'] selection:bg-indigo-500 selection:text-white">
       <Navbar />
       <div className="flex flex-1">
         <Sidebar />

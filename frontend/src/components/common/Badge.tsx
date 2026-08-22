@@ -14,23 +14,23 @@ export const Badge: React.FC<BadgeProps> = ({ status, size = 'sm' }) => {
       case 'ACTIVE':
       case 'APPROVED':
       case 'PAID':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
       case 'ABSENT':
       case 'REJECTED':
       case 'TERMINATED':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+        return 'bg-rose-50 text-rose-700 border-rose-200/80';
       case 'HALF_DAY':
       case 'PENDING':
       case 'DRAFT':
       case 'PROCESSED':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+        return 'bg-amber-50 text-amber-700 border-amber-200/80';
       case 'LEAVE':
       case 'ON_LEAVE':
       case 'SICK':
       case 'PAID_LEAVE':
-        return 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20';
+        return 'bg-indigo-50 text-indigo-700 border-indigo-200/80';
       default:
-        return 'bg-slate-500/10 text-slate-400 border-slate-500/20';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
     }
   };
 
@@ -42,7 +42,7 @@ export const Badge: React.FC<BadgeProps> = ({ status, size = 'sm' }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 font-semibold rounded-full border uppercase tracking-wider ${sizeClasses} ${getStyle()}`}
+      className={`inline-flex items-center gap-1.5 font-bold rounded-full border uppercase tracking-wider ${sizeClasses} ${getStyle()}`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
       {formatText(status)}

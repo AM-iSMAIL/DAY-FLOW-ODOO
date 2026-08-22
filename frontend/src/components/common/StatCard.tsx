@@ -23,59 +23,56 @@ export const StatCard: React.FC<StatCardProps> = ({
 }) => {
   const colorMap = {
     indigo: {
-      bg: 'bg-indigo-500/10',
-      border: 'border-indigo-500/20',
-      icon: 'text-indigo-400',
-      glow: 'hover:border-indigo-500/40',
+      bg: 'bg-indigo-50',
+      border: 'border-indigo-100',
+      icon: 'text-indigo-600',
     },
     emerald: {
-      bg: 'bg-emerald-500/10',
-      border: 'border-emerald-500/20',
-      icon: 'text-emerald-400',
-      glow: 'hover:border-emerald-500/40',
+      bg: 'bg-emerald-50',
+      border: 'border-emerald-100',
+      icon: 'text-emerald-600',
     },
     amber: {
-      bg: 'bg-amber-500/10',
-      border: 'border-amber-500/20',
-      icon: 'text-amber-400',
-      glow: 'hover:border-amber-500/40',
+      bg: 'bg-amber-50',
+      border: 'border-amber-100',
+      icon: 'text-amber-600',
     },
     rose: {
-      bg: 'bg-rose-500/10',
-      border: 'border-rose-500/20',
-      icon: 'text-rose-400',
-      glow: 'hover:border-rose-500/40',
+      bg: 'bg-rose-50',
+      border: 'border-rose-100',
+      icon: 'text-rose-600',
     },
     purple: {
-      bg: 'bg-purple-500/10',
-      border: 'border-purple-500/20',
-      icon: 'text-purple-400',
-      glow: 'hover:border-purple-500/40',
+      bg: 'bg-purple-50',
+      border: 'border-purple-100',
+      icon: 'text-purple-600',
     },
   };
 
   const scheme = colorMap[color] || colorMap.indigo;
 
   return (
-    <div className={`p-5 rounded-2xl bg-slate-900/70 border border-slate-800 backdrop-blur-xl transition-all duration-200 ${scheme.glow} hover:-translate-y-1 shadow-lg shadow-black/20`}>
+    <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs oneui-card-hover flex flex-col justify-between">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
           {title}
         </span>
-        <div className={`p-2.5 rounded-xl ${scheme.bg} border ${scheme.border}`}>
+        <div className={`p-2.5 rounded-2xl ${scheme.bg} border ${scheme.border} shadow-2xs`}>
           <Icon className={`w-5 h-5 ${scheme.icon}`} />
         </div>
       </div>
-      <div className="mt-3">
-        <p className="text-2xl sm:text-3xl font-bold text-white font-['Outfit'] tracking-tight">
+      <div className="mt-4">
+        <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
           {value}
         </p>
-        <div className="mt-1 flex items-center justify-between">
-          {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          {subtitle && <p className="text-xs text-slate-500 font-medium truncate">{subtitle}</p>}
           {trend && (
             <span
-              className={`text-[11px] font-semibold flex items-center gap-1 ${
-                trend.isPositive ? 'text-emerald-400' : 'text-rose-400'
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0 ${
+                trend.isPositive
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                  : 'bg-rose-50 text-rose-700 border border-rose-100'
               }`}
             >
               {trend.isPositive ? '↑' : '↓'} {trend.value}
