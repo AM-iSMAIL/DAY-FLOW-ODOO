@@ -144,7 +144,7 @@ export const AdminDashboard: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">
               Workforce Intelligence & Operations
             </h1>
-            <p className="text-slate-500 text-xs sm:text-sm max-w-xl mt-1.5 font-medium leading-relaxed">
+            <p className="text-slate-700 text-xs sm:text-sm max-w-xl mt-1.5 font-semibold leading-relaxed">
               Real-time synchronization across attendance, time-offs, payroll ledgers, and organizational compliance.
             </p>
           </div>
@@ -159,7 +159,7 @@ export const AdminDashboard: React.FC = () => {
             </Link>
             <Link
               to="/reports"
-              className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-200 transition-all flex items-center gap-2 hover:-translate-y-0.5"
+              className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 hover:text-slate-950 text-xs font-bold border border-slate-200 transition-all flex items-center gap-2 hover:-translate-y-0.5"
             >
               <TrendingUp className="w-4 h-4 text-emerald-600" />
               <span>Audit Reports</span>
@@ -214,7 +214,7 @@ export const AdminDashboard: React.FC = () => {
             <h3 className="text-sm font-bold text-slate-900 font-['Outfit']">
               Intelligent Operational Insights
             </h3>
-            <p className="text-[11px] text-slate-400 font-medium">Automated heuristics and compliance engine</p>
+            <p className="text-[11px] text-slate-600 font-semibold">Automated heuristics and compliance engine</p>
           </div>
           <span className="ml-auto text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
             Automated Engine
@@ -244,9 +244,9 @@ export const AdminDashboard: React.FC = () => {
                         : 'bg-indigo-500'
                     }`}
                   />
-                  <p className="font-bold text-slate-900 text-xs">{insight.title}</p>
+                  <p className="font-extrabold text-slate-900 text-xs">{insight.title}</p>
                 </div>
-                <p className="text-slate-600 leading-relaxed text-[11px] font-medium">{insight.message}</p>
+                <p className="text-slate-800 leading-relaxed text-[11px] font-semibold">{insight.message}</p>
               </div>
             </div>
           ))}
@@ -260,7 +260,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Attendance & Presence Trends</h3>
-              <p className="text-xs text-slate-500 font-medium">14-day chronological workforce check-ins</p>
+              <p className="text-xs text-slate-700 font-semibold">14-day chronological workforce check-ins</p>
             </div>
             <Link
               to="/attendance"
@@ -281,17 +281,17 @@ export const AdminDashboard: React.FC = () => {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} />
-                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} />
+                <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
+                <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#ffffff',
-                    borderColor: '#e2e8f0',
+                    borderColor: '#cbd5e1',
                     borderRadius: '16px',
                     boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
                     color: '#0f172a',
                     fontSize: '12px',
-                    fontWeight: 600,
+                    fontWeight: 700,
                   }}
                 />
                 <Area
@@ -312,7 +312,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Department Breakdown</h3>
-            <p className="text-xs text-slate-500 font-medium">Headcount division by division</p>
+            <p className="text-xs text-slate-700 font-semibold">Headcount division by division</p>
           </div>
 
           <div className="h-56 w-full flex items-center justify-center my-2">
@@ -335,20 +335,20 @@ export const AdminDashboard: React.FC = () => {
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#ffffff',
-                    borderColor: '#e2e8f0',
+                    borderColor: '#cbd5e1',
                     borderRadius: '16px',
                     boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
                     color: '#0f172a',
                     fontSize: '11px',
-                    fontWeight: 600,
+                    fontWeight: 700,
                   }}
                 />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', color: '#475569' }} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', color: '#1e293b', fontWeight: 600 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
 
-          <p className="text-center text-[11px] text-slate-400 font-medium">
+          <p className="text-center text-[11px] text-slate-700 font-bold">
             {departmentDistribution.length} operational departments
           </p>
         </div>
@@ -359,7 +359,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-bold text-slate-900 font-['Outfit']">Pending Leave Authorizations</h3>
-            <p className="text-xs text-slate-500 font-medium">One-click approval workflow with automated attendance calendar syncing</p>
+            <p className="text-xs text-slate-700 font-semibold">One-click approval workflow with automated attendance calendar syncing</p>
           </div>
           <Link
             to="/leaves"
@@ -371,15 +371,15 @@ export const AdminDashboard: React.FC = () => {
         </div>
 
         {pendingLeaves.length === 0 ? (
-          <div className="p-8 text-center text-slate-500 text-xs bg-slate-50 rounded-2xl border border-slate-200/60">
+          <div className="p-8 text-center text-slate-600 text-xs bg-slate-50 rounded-2xl border border-slate-200">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-            <p className="font-bold text-slate-800 text-sm">All caught up!</p>
-            <p className="text-slate-400 text-xs mt-0.5">No pending leave requests requiring review.</p>
+            <p className="font-extrabold text-slate-900 text-sm">All caught up!</p>
+            <p className="text-slate-600 text-xs mt-0.5 font-medium">No pending leave requests requiring review.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-800 uppercase tracking-wider text-[10px] font-extrabold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4 rounded-l-xl">Employee</th>
                   <th className="py-3 px-4">Leave Type</th>
@@ -388,7 +388,7 @@ export const AdminDashboard: React.FC = () => {
                   <th className="py-3 px-4 rounded-r-xl text-right">Review Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-slate-100 text-slate-900 font-semibold">
                 {pendingLeaves.map((leave) => (
                   <tr key={leave.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4">
@@ -408,7 +408,7 @@ export const AdminDashboard: React.FC = () => {
                           <p className="font-bold text-slate-900">
                             {leave.employee?.firstName} {leave.employee?.lastName}
                           </p>
-                          <p className="text-[10px] text-slate-400 font-medium">
+                          <p className="text-[10px] text-slate-700 font-bold">
                             {leave.employee?.employeeCode} • {leave.employee?.department}
                           </p>
                         </div>
@@ -417,23 +417,23 @@ export const AdminDashboard: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <Badge status={leave.leaveType} />
                     </td>
-                    <td className="py-3.5 px-4 font-mono">
+                    <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
                       {new Date(leave.startDate).toLocaleDateString()} → {new Date(leave.endDate).toLocaleDateString()}
-                      <span className="block text-[10px] text-indigo-600 font-bold">{leave.totalDays} day(s)</span>
+                      <span className="block text-[10px] text-indigo-700 font-extrabold">{leave.totalDays} day(s)</span>
                     </td>
-                    <td className="py-3.5 px-4 max-w-xs truncate text-slate-600 font-medium">{leave.reason}</td>
+                    <td className="py-3.5 px-4 max-w-xs truncate text-slate-900 font-semibold">{leave.reason}</td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => openReview(leave, 'APPROVED')}
-                          className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs transition-colors flex items-center gap-1 shadow-2xs"
+                          className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs transition-colors flex items-center gap-1 shadow-2xs"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Approve</span>
                         </button>
                         <button
                           onClick={() => openReview(leave, 'REJECTED')}
-                          className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition-colors flex items-center gap-1 shadow-2xs"
+                          className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-extrabold text-xs transition-colors flex items-center gap-1 shadow-2xs"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           <span>Reject</span>
@@ -459,16 +459,16 @@ export const AdminDashboard: React.FC = () => {
             <p className="font-bold text-slate-900 text-sm">
               {selectedLeave?.employee?.firstName} {selectedLeave?.employee?.lastName} ({selectedLeave?.employee?.employeeCode})
             </p>
-            <p className="text-slate-500 font-medium">
-              {selectedLeave?.leaveType} Leave for <span className="font-bold text-slate-800">{selectedLeave?.totalDays} day(s)</span>
+            <p className="text-slate-700 font-medium">
+              {selectedLeave?.leaveType} Leave for <span className="font-bold text-slate-900">{selectedLeave?.totalDays} day(s)</span>
             </p>
-            <p className="text-slate-600 italic text-[11px] bg-white p-2.5 rounded-xl border border-slate-200 mt-2">
+            <p className="text-slate-900 font-medium italic text-[11px] bg-white p-2.5 rounded-xl border border-slate-200 mt-2">
               "{selectedLeave?.reason}"
             </p>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-600 uppercase tracking-wider text-[10px] mb-1.5">
+            <label className="block font-bold text-slate-800 uppercase tracking-wider text-[10px] mb-1.5">
               HR Review Notes / Comments (Optional)
             </label>
             <textarea
@@ -476,7 +476,7 @@ export const AdminDashboard: React.FC = () => {
               placeholder="Add authorization note or rejection reason..."
               value={adminComment}
               onChange={(e) => setAdminComment(e.target.value)}
-              className="w-full p-3 rounded-2xl oneui-input text-xs focus:outline-none resize-none"
+              className="w-full p-3 rounded-2xl oneui-input text-xs font-medium focus:outline-none resize-none"
             />
           </div>
 

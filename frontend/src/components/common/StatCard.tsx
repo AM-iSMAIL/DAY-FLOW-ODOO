@@ -54,7 +54,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   return (
     <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs oneui-card-hover flex flex-col justify-between">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+        <span className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">
           {title}
         </span>
         <div className={`p-2.5 rounded-2xl ${scheme.bg} border ${scheme.border} shadow-2xs`}>
@@ -66,7 +66,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           {value}
         </p>
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          {subtitle && <p className="text-xs text-slate-500 font-medium truncate">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-slate-700 font-semibold truncate">{subtitle}</p>}
           {trend && (
             <span
               className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 shrink-0 ${
