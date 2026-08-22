@@ -70,6 +70,15 @@ export const AttendancePage: React.FC = () => {
 
   useEffect(() => {
     fetchAttendance();
+
+    const handleSync = () => {
+      fetchAttendance();
+    };
+
+    window.addEventListener('dayflow:sync', handleSync);
+    return () => {
+      window.removeEventListener('dayflow:sync', handleSync);
+    };
   }, [selectedDept, selectedStatus, selectedDate]);
 
   const handleOverrideSubmit = async (e: React.FormEvent) => {
@@ -83,6 +92,8 @@ export const AttendancePage: React.FC = () => {
 
       setIsOverrideModalOpen(false);
       setToastMsg('Attendance record adjusted and logged in audit trail.');
+      // Dispatch sync event strictly after confirmed backend success
+      window.dispatchEvent(new CustomEvent('dayflow:sync'));
       fetchAttendance();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Failed to adjust attendance');
