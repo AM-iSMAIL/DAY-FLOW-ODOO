@@ -94,14 +94,34 @@ export const EmployeeDashboard: React.FC = () => {
   const handleCheckIn = async () => {
     try {
       setPunchLoading(true);
-      const res = await api.post('/attendance/check-in');
+      let coords: { latitude?: number; longitude?: number } = {};
+
+      if ('geolocation' in navigator) {
+        try {
+          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 4000 });
+          });
+          coords = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          };
+        } catch (geoErr) {
+          console.warn('Geolocation permission not granted or timed out:', geoErr);
+        }
+      }
+
+      const res = await api.post('/attendance/check-in', coords);
       setTodayAttendance({
         ...todayAttendance,
         checkedIn: true,
         checkedOut: false,
         record: res.data.record,
       });
-      setToastMsg('Checked in successfully! Have a productive workday.');
+      setToastMsg(
+        coords.latitude
+          ? `Checked in with Verified GPS Location (${coords.latitude.toFixed(4)}, ${coords.longitude?.toFixed(4)})!`
+          : 'Checked in successfully! Have a productive workday.'
+      );
       fetchData();
     } catch (err: any) {
       alert(err.response?.data?.error || 'Check in failed');

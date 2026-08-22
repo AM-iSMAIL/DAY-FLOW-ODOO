@@ -106,7 +106,7 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response) 
     const hashedPassword = await bcrypt.hash(data.password, 10);
     const netSalary = data.basicSalary + data.hra + data.allowances - data.deductions;
 
-    const newEmployee = await prisma.$transaction(async (tx) => {
+    const newEmployee = await prisma.$transaction(async (tx: any) => {
       const user = await tx.user.create({
         data: {
           email: data.email,
@@ -183,7 +183,7 @@ router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response
       deductions,
     } = req.body;
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const updated = await prisma.$transaction(async (tx: any) => {
       const emp = await tx.employeeProfile.update({
         where: { id },
         data: {

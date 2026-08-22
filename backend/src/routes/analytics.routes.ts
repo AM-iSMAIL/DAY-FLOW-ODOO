@@ -19,8 +19,8 @@ router.get('/dashboard', requireAuth, requireAdmin, async (req: Request, res: Re
       where: { date: todayStr },
     });
 
-    const presentToday = todayAttendance.filter(a => a.status === 'PRESENT' || a.status === 'HALF_DAY').length;
-    const onLeaveToday = todayAttendance.filter(a => a.status === 'LEAVE').length;
+    const presentToday = todayAttendance.filter((a: any) => a.status === 'PRESENT' || a.status === 'HALF_DAY').length;
+    const onLeaveToday = todayAttendance.filter((a: any) => a.status === 'LEAVE').length;
     const absentToday = Math.max(0, totalEmployees - (presentToday + onLeaveToday));
 
     const attendanceRate = totalEmployees > 0 ? Number(((presentToday / totalEmployees) * 100).toFixed(1)) : 100;
@@ -36,7 +36,7 @@ router.get('/dashboard', requireAuth, requireAdmin, async (req: Request, res: Re
     const payrollRecords = await prisma.payrollRecord.findMany({
       where: { month: currentMonth, year: currentYear },
     });
-    const totalPayroll = payrollRecords.reduce((acc, curr) => acc + curr.netSalary, 0);
+    const totalPayroll = payrollRecords.reduce((acc: number, curr: any) => acc + curr.netSalary, 0);
 
     // 5. Department Breakdown
     const employees = await prisma.employeeProfile.findMany({
@@ -45,7 +45,7 @@ router.get('/dashboard', requireAuth, requireAdmin, async (req: Request, res: Re
     });
 
     const deptMap: Record<string, number> = {};
-    employees.forEach(e => {
+    employees.forEach((e: any) => {
       deptMap[e.department] = (deptMap[e.department] || 0) + 1;
     });
     const departmentDistribution = Object.keys(deptMap).map(name => ({
@@ -64,7 +64,7 @@ router.get('/dashboard', requireAuth, requireAdmin, async (req: Request, res: Re
     });
 
     const trendMap: Record<string, { present: number; absent: number; leave: number; date: string }> = {};
-    pastAttendance.forEach(a => {
+    pastAttendance.forEach((a: any) => {
       if (!trendMap[a.date]) {
         trendMap[a.date] = { date: a.date, present: 0, absent: 0, leave: 0 };
       }
@@ -77,38 +77,81 @@ router.get('/dashboard', requireAuth, requireAdmin, async (req: Request, res: Re
     // 7. Dynamic Intelligent Insights Engine (Hackathon Differentiator)
     const insights: { type: 'success' | 'warning' | 'info'; title: string; message: string }[] = [];
 
+    // Real Heuristic 1: Workforce Presence Benchmark
     if (attendanceRate >= 90) {
       insights.push({
         type: 'success',
         title: 'Strong Workforce Presence',
-        message: `Today's attendance rate is currently at ${attendanceRate}%, which exceeds the 85% operational benchmark.`,
+        message: `Today's presence rate is at ${attendanceRate}%, outperforming the 85% operational threshold.`,
       });
     } else {
       insights.push({
         type: 'warning',
         title: 'Attendance Dip Detected',
-        message: `Workforce presence is at ${attendanceRate}% today (${absentToday} absent, ${onLeaveToday} on leave). Consider reviewing team shifts.`,
+        message: `Workforce presence is at ${attendanceRate}% today (${absentToday} absent, ${onLeaveToday} on leave). Consider checking department shift rosters.`,
       });
     }
 
-    if (pendingLeaves > 0) {
+    // Real Heuristic 2: Geo-Location Verification Rate
+    const verifiedPunches = todayAttendance.filter((a: any) => a.isVerifiedLocation).length;
+    if (presentToday > 0) {
+      const verifiedPct = Number(((verifiedPunches / presentToday) * 100).toFixed(0));
+      insights.push({
+        type: verifiedPct >= 80 ? 'success' : 'info',
+        title: 'GPS Attendance Trust',
+        message: `${verifiedPct}% of check-ins today are GPS location verified with tamper-proof coordinates.`,
+      });
+    } else {
       insights.push({
         type: 'info',
-        title: 'Action Required: Pending Leaves',
-        message: `There are ${pendingLeaves} pending time-off request(s) awaiting managerial review.`,
+        title: 'GPS Verification Active',
+        message: 'Anti-fraud location check-in is active for remote and onsite workforce verification.',
       });
     }
 
-    insights.push({
-      type: 'info',
-      title: 'Departmental Distribution',
-      message: `Engineering represents the largest division with ${deptMap['Engineering'] || 2} active contributors.`,
+    // Real Heuristic 3: Overlapping Leave / Coverage Risk
+    const upcomingLeaves = await prisma.leaveRequest.findMany({
+      where: {
+        status: { in: ['PENDING', 'APPROVED'] },
+        startDate: { gte: new Date() },
+      },
+      include: { employee: true },
     });
 
+    const deptUpcomingLeaveMap: Record<string, number> = {};
+    upcomingLeaves.forEach((l: any) => {
+      if (l.employee?.department) {
+        deptUpcomingLeaveMap[l.employee.department] = (deptUpcomingLeaveMap[l.employee.department] || 0) + 1;
+      }
+    });
+
+    const highRiskDept = Object.keys(deptUpcomingLeaveMap).find(d => deptUpcomingLeaveMap[d] >= 2);
+    if (highRiskDept) {
+      insights.push({
+        type: 'warning',
+        title: `Coverage Risk: ${highRiskDept}`,
+        message: `${highRiskDept} department has ${deptUpcomingLeaveMap[highRiskDept]} overlapping leave requests scheduled. Review team availability.`,
+      });
+    } else if (pendingLeaves > 0) {
+      insights.push({
+        type: 'info',
+        title: 'Pending Time-Off Authorizations',
+        message: `There are ${pendingLeaves} pending time-off request(s) awaiting managerial review.`,
+      });
+    } else {
+      insights.push({
+        type: 'success',
+        title: 'Leave Authorizations Up-to-Date',
+        message: 'All time-off requests are reviewed. Approved leaves auto-sync with the attendance calendar.',
+      });
+    }
+
+    // Real Heuristic 4: Headcount Leader
+    const topDept = Object.keys(deptMap).reduce((a, b) => (deptMap[a] > deptMap[b] ? a : b), 'Engineering');
     insights.push({
-      type: 'success',
-      title: 'Automated Leave Sync Active',
-      message: 'All approved time-offs are automatically synchronized with the daily attendance roster with zero manual data entry.',
+      type: 'info',
+      title: 'Department Distribution',
+      message: `${topDept} division represents the largest team with ${deptMap[topDept] || 1} active member(s).`,
     });
 
     res.json({

@@ -39,6 +39,10 @@ export interface AttendanceRecord {
   totalHours: number;
   status: 'PRESENT' | 'ABSENT' | 'HALF_DAY' | 'LEAVE';
   notes?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationName?: string | null;
+  isVerifiedLocation?: boolean;
   employee?: {
     id: string;
     employeeCode: string;

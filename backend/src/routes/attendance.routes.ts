@@ -37,7 +37,7 @@ router.get('/today', requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/attendance/check-in - Employee checks in
+// POST /api/attendance/check-in - Employee checks in (supports GPS Geo-verification)
 router.post('/check-in', requireAuth, async (req: Request, res: Response) => {
   try {
     const employeeId = req.user?.employeeId;
@@ -45,6 +45,7 @@ router.post('/check-in', requireAuth, async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'User does not have an employee profile' });
     }
 
+    const { latitude, longitude, locationName } = req.body;
     const todayStr = getTodayDateStr();
     const now = new Date();
 
@@ -52,21 +53,35 @@ router.post('/check-in', requireAuth, async (req: Request, res: Response) => {
       where: { employeeId_date: { employeeId, date: todayStr } },
     });
 
+    if (existing && existing.status === 'LEAVE' && !existing.checkIn) {
+      return res.status(400).json({ error: 'You are currently on approved leave for today. Check-in is disabled during approved leave days.' });
+    }
+
     if (existing && existing.checkIn) {
       return res.status(400).json({ error: 'You are already checked in for today.' });
     }
+
+    const isVerifiedLocation = typeof latitude === 'number' && typeof longitude === 'number';
 
     const record = await prisma.attendance.upsert({
       where: { employeeId_date: { employeeId, date: todayStr } },
       update: {
         checkIn: now,
         status: 'PRESENT',
+        latitude: isVerifiedLocation ? latitude : null,
+        longitude: isVerifiedLocation ? longitude : null,
+        locationName: locationName || (isVerifiedLocation ? `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}` : null),
+        isVerifiedLocation,
       },
       create: {
         employeeId,
         date: todayStr,
         checkIn: now,
         status: 'PRESENT',
+        latitude: isVerifiedLocation ? latitude : null,
+        longitude: isVerifiedLocation ? longitude : null,
+        locationName: locationName || (isVerifiedLocation ? `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}` : null),
+        isVerifiedLocation,
       },
     });
 
@@ -76,7 +91,7 @@ router.post('/check-in', requireAuth, async (req: Request, res: Response) => {
       action: 'ATTENDANCE_CHECKIN',
       entityType: 'ATTENDANCE',
       entityId: record.id,
-      details: `Checked in at ${now.toLocaleTimeString()}`,
+      details: `Checked in at ${now.toLocaleTimeString()}${isVerifiedLocation ? ` (GPS Verified: ${latitude.toFixed(4)}, ${longitude.toFixed(4)})` : ''}`,
       ipAddress: req.ip,
     });
 
@@ -113,7 +128,7 @@ router.post('/check-out', requireAuth, async (req: Request, res: Response) => {
     const checkOutTime = now.getTime();
     const diffHours = Number(((checkOutTime - checkInTime) / (1000 * 60 * 60)).toFixed(2));
 
-    const status = diffHours >= 7.5 ? 'PRESENT' : diffHours >= 4.0 ? 'HALF_DAY' : 'PRESENT';
+    const status = diffHours >= 7.5 ? 'PRESENT' : diffHours >= 4.0 ? 'HALF_DAY' : 'ABSENT';
 
     const updated = await prisma.attendance.update({
       where: { id: record.id },

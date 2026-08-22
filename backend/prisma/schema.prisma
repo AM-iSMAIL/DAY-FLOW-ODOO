@@ -89,11 +89,16 @@ model Attendance {
   checkOut   DateTime?
   totalHours Float           @default(0)
   status     String          @default("PRESENT") // PRESENT, ABSENT, HALF_DAY, LEAVE
-  notes      String?
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
+  notes              String?
+  latitude           Float?
+  longitude          Float?
+  locationName       String?
+  isVerifiedLocation Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   @@unique([employeeId, date])
+  @@index([date])
 }
 
 model LeaveRequest {

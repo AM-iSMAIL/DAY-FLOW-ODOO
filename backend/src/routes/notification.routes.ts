@@ -14,7 +14,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
       take: 20,
     });
 
-    const unreadCount = notifications.filter(n => !n.isRead).length;
+    const unreadCount = notifications.filter((n: any) => !n.isRead).length;
 
     res.json({ notifications, unreadCount });
   } catch (err: any) {
@@ -26,6 +26,16 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
 router.patch('/:id/read', requireAuth, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const userId = req.user!.id;
+
+    const existing = await prisma.notification.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Notification not found or access denied.' });
+    }
+
     const updated = await prisma.notification.update({
       where: { id },
       data: { isRead: true },

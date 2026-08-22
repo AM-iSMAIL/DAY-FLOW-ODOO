@@ -15,6 +15,7 @@ import {
   Calendar,
   Building2,
   Users,
+  MapPin,
 } from 'lucide-react';
 
 export const AttendancePage: React.FC = () => {
@@ -291,11 +292,19 @@ export const AttendancePage: React.FC = () => {
                   </td>
 
                   <td className="py-3.5 px-4">
-                    <Badge status={rec.status} />
+                    <div className="flex flex-col gap-1">
+                      <Badge status={rec.status} />
+                      {rec.isVerifiedLocation && (
+                        <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          <MapPin className="w-2.5 h-2.5" />
+                          <span>GPS Verified</span>
+                        </span>
+                      )}
+                    </div>
                   </td>
 
                   <td className="py-3.5 px-4 text-slate-400 max-w-xs truncate">
-                    {rec.notes || 'Normal punch'}
+                    {rec.locationName ? `${rec.locationName} • ` : ''}{rec.notes || 'Normal punch'}
                   </td>
                 </tr>
               ))}

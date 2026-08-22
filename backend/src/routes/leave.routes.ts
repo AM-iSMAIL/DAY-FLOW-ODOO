@@ -110,7 +110,7 @@ router.get('/my-leaves', requireAuth, async (req: Request, res: Response) => {
     let usedSick = 0;
     let usedUnpaid = 0;
 
-    leaves.forEach((l) => {
+    leaves.forEach((l: any) => {
       if (l.status === 'APPROVED') {
         if (l.leaveType === 'PAID') usedPaid += l.totalDays;
         if (l.leaveType === 'SICK') usedSick += l.totalDays;
@@ -195,7 +195,7 @@ router.post('/:id/review', requireAuth, requireAdmin, async (req: Request, res: 
     }
 
     // Execute review with Atomic Transaction
-    const updatedLeave = await prisma.$transaction(async (tx) => {
+    const updatedLeave = await prisma.$transaction(async (tx: any) => {
       // 1. Update Leave Status
       const updated = await tx.leaveRequest.update({
         where: { id },
