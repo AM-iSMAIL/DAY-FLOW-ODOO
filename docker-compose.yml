@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Relational Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: dayflow-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: dayflow
+      POSTGRES_PASSWORD: dayflow_secure_password_2026
+      POSTGRES_DB: dayflow_hrms
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dayflow -d dayflow_hrms"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache & Session Store
+  redis:
+    image: redis:7-alpine
+    container_name: dayflow-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # Dayflow Modular Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dayflow-backend
+    restart: always
+    environment:
+      PORT: 5000
+      DATABASE_URL: "file:./dev.db"
+      JWT_SECRET: "dayflow-super-secure-jwt-secret-key-2026-hackathon"
+      NODE_ENV: "production"
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Dayflow Frontend Web Application
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: dayflow-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
