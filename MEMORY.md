@@ -36,3 +36,5 @@
 - [x] Push to GitHub `https://github.com/AM-iSMAIL/DAY-FLOW-ODOO`
 - [x] Restructure into clean `frontend/`, `backend/`, and `database/` folders
 - [x] Synchronize Collaborator Updates (GPS-verified attendance & HR anomaly detection)
+- [x] Full-Stack Monorepo Vercel Deployment & 405 Method Not Allowed Resolution
+- [x] Admin / HR Dashboard UI Redesign: Light Theme + Samsung One UI-inspired aesthetics (Clean whitespace, rounded squircle surfaces, high-contrast dark typography, smooth staggered entrances)
